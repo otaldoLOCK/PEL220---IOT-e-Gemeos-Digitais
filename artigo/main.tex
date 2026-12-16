@@ -1,0 +1,434 @@
+\documentclass[a4paper,10pt, twocolumn]{article}
+\usepackage[a4paper,top=2cm,bottom=3cm,left=2cm,right=2cm,footskip=0.8cm]{geometry}
+\usepackage{lipsum}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}    % Para personalizar legendas, opcional
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{helvet}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{multicol}
+\usepackage{titlesec}     % Para personalizar \section
+\usepackage[style=ieee, sorting=none, language=portuguese]{biblatex}
+\definecolor{grayFEI}{HTML}{7F7F7F}
+\usepackage{paracol} % no preâmbulo
+\usepackage{titlesec}
+\usepackage{indentfirst}  % Indenta o primeiro parágrafo
+\setlength{\parindent}{2em}  % Aumenta a indentação para 2em (pode ser ajustado
+\titlespacing*{\section}{0pt}{*0}{0pt}
+\usepackage{ragged2e}
+
+
+%-------------------------- ESTILOS NÃO ALTERAR ------------------------------------------------%
+% Estilo para legendas de figura e tabela
+\captionsetup[figure]{
+  labelfont={color=azulFEI, bf, small, sf}, % "Figura" azul, negrito, Arial-like
+  textfont={small, sf},                    % Texto da legenda em Arial-like
+  font=footnotesize,                       % Tamanho aproximado de 9pt
+  labelsep=period,                         % "Figura 1." e não "Figura 1:"
+  name=Figura,                             % Tradução para "Figura"
+  justification=raggedright,              % Alinhado à esquerda
+  singlelinecheck=false                   % Garante alinhamento mesmo em uma linha
+}
+
+\captionsetup[table]{
+  labelfont={color=azulFEI, bf, small, sf},
+  textfont={small, sf},
+  font=footnotesize,
+  labelsep=period,
+  name=Tabela,
+  justification=raggedright,
+  singlelinecheck=false
+}
+
+% Formatação section e subsection
+\titleformat{\subsection}
+  {\color{grayFEI}\normalfont\fontfamily{phv}\selectfont\itshape\fontsize{10}{12}\selectfont}
+  {\thesubsection.}{0.2em}{}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+
+\titleformat{\section}
+  {\color{azulFEI}\normalfont\fontfamily{phv}\selectfont\bfseries\fontsize{11}{13}\selectfont} % Fonte Helvetica, tamanho 11pt, negrito
+  {\thesection.}{0.2em}{}
+\renewcommand{\thesection}{\Roman{section}} 
+\titlespacing*{\section}
+{0pt}{10pt}{0pt}
+
+%Formatação Título
+\newcommand{\inovatitle}[1]{%
+  \noindent{\fontsize{18}{20}{\helvet{\textbf{\textcolor{azulFEI}{#1}}}}}\vspace{25pt}
+}
+
+%Formatação Autores
+\newcommand{\autores}[1]{
+  \helvet{\fontsize{11}{20}\selectfont\textbf{\textit{#1}}}
+}
+\newcommand{\orientador}[1]{
+  \helvet{\fontsize{11}{20}\selectfont\textbf{\textit{#1}}}
+}
+\newcommand{\filiacao}[1]{
+  \helvet{\fontsize{10}{20}\selectfont{\textit{#1}}}
+}
+\newcommand{\email}[1]{
+  \helvet{\fontsize{10}{20}\selectfont{\textit{#1}}\newline}
+}
+\newcommand{\resumo}[1]{%
+\vspace{15pt}
+  \noindent
+  {\helvet{\fontsize{12}{20}\selectfont\textbf{\textcolor{azulFEI}{Resumo:}}}} %
+  \justifying #1 %
+  \newline
+}
+
+\newcommand{\keyword}[1]{
+  \noindent\helvet{\fontsize{12}{20}\selectfont\textbf{\textcolor{azulFEI}{Palavras-chaves:}}} #1  \vspace{25pt}
+}
+
+\renewcommand{\thetable}{\Roman{table}}
+
+
+% Define a cor azul específica (exemplo: azul FEI)
+\definecolor{azulFEI}{HTML}{0070C0} % substitua pelo código que quiser
+
+%Formatação Cabeçalho e rodapé
+\setlength{\headsep}{1cm}
+\newcommand{\helvet}[1]{{\fontfamily{phv}\selectfont #1}}
+\pagestyle{fancy}
+\fancyhead{} % limpa cabeçalho
+\renewcommand{\headrulewidth}{0.3pt} % ← ATIVA a linha (espessura ajustável)
+\setlength\headheight{1.2cm}
+\lhead{\helvet{PEL 220 -- Internet das Coisas e Gêmeos Digitais}}
+% Obtém mês e ano atuais
+\newcommand{\semester}{
+    \ifnum\month<7
+        1º semestre/\the\year
+    \else
+        2º semestre/\the\year
+    \fi
+}
+
+\rhead{\helvet{\semester}}
+
+\fancyfoot{} % limpa rodapé
+\lfoot{
+  \fontfamily{phv}\fontsize{8}{10}\selectfont
+  Anais dos Trabalhos de Conclusão de Curso do Centro Universitário FEI, São Bernardo do Campo – SP\\
+  \vspace{-4pt}\rule{\textwidth}{1pt} % ← linha abaixo do texto do rodapé
+}
+\rfoot{\fontfamily{phv}\fontsize{8}{10}\selectfont \thepage}
+
+%-------------------------------- FIM ESTILOS ---------------------------------------------------%
+
+
+
+%Adicionar a bibliografia
+\addbibresource{referencias.bib}
+
+
+\newcommand{\gC}{\,\textdegree{}C}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+
+\begin{document}
+
+\setlength{\columnsep}{20pt}
+\twocolumn[%
+\begin{@twocolumnfalse}
+
+\raggedright{
+
+\inovatitle{Estufa ativa sobre FIWARE mantém impressora 3D aberta a 50~$\pm$~2\gC{} para ABS}
+
+\autores{Thomas Ay Casa Grande$^1$, Juan Caio Galera$^2$}
+
+\filiacao{$^1$ Inteligência Artificial Aplicada à Automação e Robótica -- Departamento de Engenharia Elétrica, Centro Universitário FEI}
+
+\filiacao{$^2$ Processamento de Sinais -- Departamento de Engenharia Elétrica, Centro Universitário FEI}
+
+\email{thomasay4747@gmail.com, juancaio.galera@gmail.com}
+
+\orientador{Professor: Prof. Dr. Rafael Gomes Alves}
+
+\filiacao{PEL 220 -- Internet das Coisas e Gêmeos Digitais, Centro Universitário FEI}
+
+\email{ralves@fei.edu.br}
+
+\resumo{O ABS empena quando esfria de forma desigual e pede uma câmara fechada perto de 50\gC, mas impressoras abertas, como a Creality Hi, imprimem com o ar da sala. Este trabalho avalia uma estufa externa com aquecedor próprio, intertravamentos no nó e um gêmeo digital sobre a plataforma FIWARE. O nó ESP32 e a física da câmara são simulados em contêiner com o mesmo contrato MQTT do dispositivo real; Orion, IoT Agent, Mosquitto, Cygnus, MySQL e Grafana rodam de verdade. Só fechar a impressora deixa a câmara em 36,9\gC{} (sala a 25\gC). Com o controle ativo, a câmara chega a 48\gC{} em 24,5~min e fica 100\,\% da impressão a 50~$\pm$~2\gC, com oscilação de 0,17\gC{} contra 3,74\gC{} de um termostato liga-desliga ($n = 30$). A porta aberta desliga o aquecedor em 493~ms (p95 = 958~ms), contra 1490~ms se a decisão passasse pela plataforma. O sistema está em TRL~4; falta construir a estufa e medir o empenamento.}
+
+\keyword{gêmeo digital, FIWARE, impressão 3D, ABS, MQTT, segurança}
+}
+
+\end{@twocolumnfalse}
+]
+
+% ===========================================================================
+\section{Introdução}
+
+O ABS é um dos filamentos mais usados na impressão 3D por extrusão, mas empena quando a peça esfria de forma desigual: as camadas de cima contraem sobre as de baixo, já frias, e descolam os cantos da mesa \cite{ramian2021}. Por isso o ABS costuma ser impresso em câmara fechada e aquecida. Em uma câmara fechada de baixo custo, a temperatura da câmara foi o segundo fator mais importante para o empenamento, depois da mesa \cite{kuo2019}, e aquecer o ar em volta da peça mais que dobrou a resistência entre camadas \cite{kumrai2020}.
+
+A Creality Hi, alvo deste trabalho, sai de fábrica aberta: o ar da câmara fica na temperatura da sala, e a impressora fica restrita a PLA e PETG. Fechá-la num gabinete parece bastar, mas o único calor disponível seria o da mesa, e a eletrônica da impressora (fonte, placa e tela) ficaria dentro do volume aquecido. Uma estufa útil precisa aquecer a câmara até a faixa do material sem ultrapassar o limite da eletrônica, e precisa desligar o aquecimento sozinha quando a porta abre ou a rede cai.
+
+Trabalhos anteriores mostram que controlar a temperatura da câmara melhora o ABS \cite{kuo2019,kumrai2020,jaber2025}, mas usam termostatos ou câmaras comerciais isoladas, sem plataforma IoT, sem gêmeo digital e sem medir o que acontece quando algo falha. A pergunta deste trabalho é: \textit{uma impressora aberta consegue imprimir ABS se ganhar uma estufa com controle ativo, e com que atraso essa estufa reage a uma porta aberta?}
+
+As contribuições são:
+\begin{itemize}
+\item uma arquitetura reprodutível, com a segurança no nó e no hardware e o conforto na plataforma (Seção~III);
+\item a implementação completa sobre FIWARE, que sobe com um comando, com o modelo de dados NGSI e o painel (Seção~IV);
+\item um gêmeo digital com espelho e previsão, validado em dados não usados no ajuste (Seção~V);
+\item a comparação com duas linhas de base, só fechar e termostato liga-desliga, em 150 ensaios (Seção~VI).
+\end{itemize}
+
+A Seção~II reúne o que a literatura diz sobre a câmara e a mesa no ABS e compara quatro trabalhos com este; as Seções~III a V descrevem o sistema; a Seção~VI mede; a Seção~VII trata das ameaças; e a Seção~VIII responde à pergunta.
+
+% ===========================================================================
+\section{Fundamentação e trabalhos relacionados}
+
+\subsection{Temperatura da câmara e da mesa no ABS}
+Duas temperaturas controlam o gradiente que causa o empenamento. Com a mesa entre 40 e 110\gC, a deformação do ABS cai à medida que a mesa esquenta \cite{jeong2016}, e o menor empenamento foi medido com a mesa a 90\gC{} \cite{ramian2021}. Na câmara, a combinação ótima encontrada por Kuo et al.\ foi mesa a 93\gC{} e câmara a 43\gC{} \cite{kuo2019}. Kumrai-Woodruff e Wang imprimiram ABS com o ar entre 24,8 e 71,2\gC{} e obtiveram até 104\,\% mais resistência à tração do que com o gabinete aberto \cite{kumrai2020}.
+
+O ganho não cresce sem limite. Em simulação, subir a câmara de 50 para 120\gC{} reduziu a tensão residual do ABS sem mudar o empenamento de forma significativa \cite{samy2022}. Entre 42 e 58\gC, a câmara sozinha não teve efeito significativo sobre a resistência \cite{mukras2026}. Neste trabalho, o alvo do ABS é 50\gC{} (ajustável de 40 a 52\gC), dentro dessa janela e abaixo do alerta de 55\gC{} da eletrônica da impressora. A mesa fica no padrão de cada material (100\gC{} no ABS), definida no fatiador.
+
+\subsection{Gêmeo digital e plataforma}
+Kritzinger et al.\ \cite{kritzinger2018} separam modelo, sombra e gêmeo digital pelo fluxo de dados: no gêmeo, os dois sentidos entre físico e digital são automáticos. A ISO/IEC 30173 \cite{iso30173} padroniza esse vocabulário, e Madni et al.\ \cite{madni2019} propõem quatro níveis de maturidade, do pré-gêmeo ao gêmeo inteligente. Tao et al.\ \cite{tao2019} mostram que o gêmeo industrial combina o modelo com dados de operação para prever e decidir. A plataforma usada é a FIWARE \cite{cirillo2019}: o IoT Agent traduz MQTT para NGSI, e o Orion mantém o contexto atual. Os componentes são organizados pelos domínios da ISO/IEC 30141 \cite{iso30141}. Na Seção~V, essas classes são aplicadas à estufa.
+
+\subsection{Trabalhos relacionados}
+A Tabela~\ref{tab:relacionados} compara quatro trabalhos que controlam a temperatura em volta de uma impressora de ABS.
+
+\begin{table}[H]
+\caption{Trabalhos que controlam a câmara de impressão do ABS.}
+\label{tab:relacionados}
+\centering
+\footnotesize
+\begin{tabular}{|C{1.5cm}|C{2.2cm}|C{1.95cm}|C{1.8cm}|}
+\hline
+\textbf{Trabalho} & \textbf{Controle da câmara} & \textbf{IoT e falhas} & \textbf{Avaliação} \\ \hline
+\cite{kuo2019} & câmara fechada, temperatura fixa & não & empenamento \\ \hline
+\cite{jaber2025} & termostato e resistência & não & erro dimensional \\ \hline
+\cite{kumrai2020} & ar controlado, 25--71\gC & não & tração \\ \hline
+\cite{mukras2026} & câmara comercial, 42--58\gC & não & tração \\ \hline
+\textbf{Este trabalho} & \textbf{proporcional, perfil por material} & \textbf{FIWARE; nó e hardware} & \textbf{faixa, latência, quedas} \\ \hline
+\end{tabular}
+\end{table}
+
+Em resumo, a literatura mostra que aquecer a câmara melhora o ABS e indica a faixa útil. Contudo, os sistemas descritos são termostatos ou câmaras isoladas: não se adaptam ao material, não guardam histórico e não medem o que acontece com a porta aberta ou com a rede fora do ar. Este trabalho ocupa essa lacuna com a arquitetura da Seção~III.
+
+% ===========================================================================
+\section{Arquitetura}
+
+\subsection{Hipóteses e requisitos}
+Com o modelo térmico da Seção~V, a hipótese H1 prevê que só fechar a estufa, com a mesa a 100\gC, deixa a câmara em cerca de 37\gC{} com a sala a 25\gC; para chegar a 50\gC{} só com a mesa, ela precisaria de cerca de 180\gC. A hipótese H2 diz que um aquecedor controlado leva a câmara a 48\gC{} em até 30~min. A Tabela~\ref{tab:requisitos} lista os requisitos que a Seção~VI verifica.
+
+\begin{table}[H]
+\caption{Requisitos com número e como são verificados.}
+\label{tab:requisitos}
+\centering
+\footnotesize
+\begin{tabular}{|C{1.15cm}|C{5.3cm}|C{0.9cm}|}
+\hline
+\textbf{Id} & \textbf{Requisito} & \textbf{Exp.} \\ \hline
+RF-03 & só aquecer com tarefa ativa; desligar sem confirmação em 15~min & teste \\ \hline
+RF-04 & desligar o aquecedor ao abrir a porta & X1, X4 \\ \hline
+RNF-01 & câmara a alvo $-$ 2\gC{} em $\leq$ 30~min (ABS, sala a 25\gC) & X2 \\ \hline
+RNF-02 & $\geq$ 95\,\% da impressão a alvo $\pm$ 2\gC & X2 \\ \hline
+RNF-03 & aquecedor desligado $\leq$ 2~s (p95) após a porta abrir, mesmo sem rede & X1 \\ \hline
+RNF-04 & câmara $\leq$ 55\gC{} em operação; corte por hardware a 70\gC & X2, VII \\ \hline
+RNF-05 & oscilação pico a pico em regime $\leq$ 2\gC & X2 \\ \hline
+RNF-07 & a queda da plataforma não compromete a segurança & X3 \\ \hline
+RNF-09 & porta aberta 30~s: queda $\leq$ 5\gC, volta à faixa em $\leq$ 5~min & X4 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Visão geral}
+A Figura~\ref{fig:arquitetura} mostra os componentes pelos domínios da ISO/IEC 30141. O nó ESP32 lê os sensores (dois de temperatura e umidade na câmara, um na caixa de filamentos, um na saída do aquecedor, um na eletrônica da impressora, porta e fumaça) e aciona um aquecedor PTC de 200~W por relé de estado sólido (SSR), exaustão, circulação e \textit{damper}. Ele publica por MQTT; o IoT Agent entrega as medidas ao Orion; o Cygnus grava o histórico no MySQL; o Grafana mostra o painel. Um controlador escolhe o alvo de cada material e conduz a tarefa; o gêmeo calcula espelho e previsão. Todos falam só com o Orion.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figuras/arquitetura.png}
+\caption{Vista funcional pelos domínios da ISO/IEC 30141, da entidade física (à esquerda) ao usuário (à direita). A proteção de hardware corta o aquecedor sem software; todos os serviços falam com o Orion.}
+\label{fig:arquitetura}
+\end{figure*}
+
+\subsection{Decisões}
+A Tabela~\ref{tab:decisoes} resume as decisões principais, cada uma com a alternativa descartada e o custo aceito.
+
+\begin{table}[H]
+\caption{Decisões de arquitetura, alternativas e custos.}
+\label{tab:decisoes}
+\centering
+\footnotesize
+\begin{tabular}{|C{2.4cm}|C{2.5cm}|C{2.5cm}|}
+\hline
+\textbf{Escolha} & \textbf{Alternativa} & \textbf{Custo} \\ \hline
+PTC próprio, mesa no padrão & subir a mesa & mais um elemento quente \\ \hline
+segurança no nó e no hardware & tudo no controlador & lógica duplicada \\ \hline
+FIWARE (Orion, IoT Agent) & MQTT direto a um banco & 5 contêineres, $\sim$1,5~GB \\ \hline
+nó simulado em contêiner & Wokwi; placa real & vale para o modelo (TRL~4) \\ \hline
+proporcional + antecipação & liga-desliga (B2) & erro se UA estiver errado \\ \hline
+\end{tabular}
+\end{table}
+
+A decisão mais importante é a segunda. A segurança tem três camadas com prioridade fixa: o hardware (termostato bimetálico KSD301 de 70\gC{} e fusível térmico de 102\gC{} em série com o PTC); oito intertravamentos no nó, que zeram o aquecedor e fazem o nó recusar alvos; e, só então, o controlador. O nó decide a segurança com as próprias leituras, usando a maior entre os dois sensores da câmara, e aceita alvos apenas entre 25 e 52\gC. A Seção~VI mede o que essa escolha compra em latência.
+
+% ===========================================================================
+\section{Implementação}
+
+\subsection{Real e simulado}
+Tudo o que é físico é simulado: a física da câmara, os sensores (com ruído, desvio de fábrica e falhas injetáveis) e o nó, num contêiner que cumpre o mesmo contrato MQTT do ESP32 e pode ser trocado por ele sem mudar a plataforma. A plataforma, o controlador e o gêmeo rodam de verdade. O nó publica a cada 5~s reais e a cada evento; o relógio do simulador pode ser acelerado para os testes, mas os experimentos de latência rodam a 1$\times$.
+
+\subsection{Plataforma}
+A pilha sobe com \texttt{docker compose up -d --wait}, com versões fixas: Orion 4.1.0, MongoDB 6.0.28, Mosquitto 2.0.18, IoT Agent JSON 3.7.0, Cygnus 3.11.0, MySQL 8.0.46 e Grafana 10.4.0; os serviços do projeto usam Python 3.12. Um provisionador cadastra os dispositivos e as subscrições na partida, sem passos manuais. Num clone limpo, em volumes vazios, a pilha ficou pronta em 28~s, com os 10 serviços saudáveis.
+
+\subsection{Modelo de dados}
+O estado da estufa fica no Orion em NGSI v2, com 15 entidades de 11 tipos: a \texttt{Enclosure}, que guarda material, alvo, estado e prazo da tarefa; 13 dispositivos do nó, ligados a ela por \texttt{refEnclosure}; e a \texttt{EnclosureTwin}, com as saídas do gêmeo. Cada atributo tem um único responsável pela escrita (o nó, o controlador ou o gêmeo). Todo número leva a unidade no metadado \texttt{unitCode}, e toda medida leva dois carimbos de tempo: \texttt{dateObserved}, quando o nó mediu, e \texttt{TimeInstant}, quando a plataforma recebeu. A diferença entre os dois é a latência medida na Seção~VI. A Tabela~\ref{tab:modelo} resume os tipos.
+
+\begin{table}[H]
+\caption{Modelo de dados no Orion: tipos de entidade, atributos principais e quem escreve.}
+\label{tab:modelo}
+\centering
+\footnotesize
+\begin{tabular}{|C{2.75cm}|C{3.25cm}|C{1.4cm}|}
+\hline
+\textbf{Tipo (entidades)} & \textbf{Atributos principais} & \textbf{Escreve} \\ \hline
+\texttt{Enclosure} (1) & material, modo, alvo (\textdegree C), prazo da tarefa & controlador \\ \hline
+\texttt{ChamberSensor} (2) & temperatura (\textdegree C), umidade (\%) & nó \\ \hline
+\texttt{FilamentBoxSensor}, \texttt{ElectronicsSensor} (2) & temperatura e umidade da caixa de filamentos; temperatura da eletrônica & nó \\ \hline
+\texttt{DoorSensor}, \texttt{SmokeSensor} (3) & porta aberta ou fechada; fumaça (\%) & nó \\ \hline
+\texttt{Heater}, \texttt{Fan}, \texttt{Damper}, \texttt{PowerRelay} (6) & potência (\%), rotação, posição, intertravamento; comandos & nó e controlador \\ \hline
+\texttt{EnclosureTwin} (1) & espelho, previsão (\textdegree C), tempo até o alvo (s) & gêmeo \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Controlador e painel}
+O controlador conduz a tarefa: o usuário escolhe o material (PLA a 30\gC, PETG a 38\gC{} ou ABS a 50\gC) e a duração; a câmara passa de aquecendo a estável depois de 60~s a menos de 1\gC{} do alvo; se a impressão não for confirmada em 15~min, ou se o pré-aquecimento passar de 45~min, o aquecimento desliga. No fim, o ABS esfria em rampa de $-1$\gC/min até 35\gC. O nó aplica um controle proporcional com antecipação da perda pelas paredes, modulando o SSR numa janela de 10~s.
+
+O painel (Figura~\ref{fig:painel}) responde a três perguntas do usuário: a câmara está no alvo agora; quanto tempo levou para estabilizar, e a impressão ficou na faixa; e se a sílica dos filamentos está saturando. Ele é provisionado por arquivo e mostra a idade do dado de cada entidade, que cresce se o nó, o Orion ou o Cygnus param.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{figuras/painel.png}
+\caption{Painel no Grafana, provisionado por arquivo. Faixa 1: a câmara está no alvo agora? Faixa 2: quanto tempo levou para estabilizar, e a impressão ficou na faixa? Faixa 3: a sílica está saturando?}
+\label{fig:painel}
+\end{figure*}
+
+% ===========================================================================
+\section{Gêmeo digital}
+
+\subsection{Modelo}
+O gêmeo usa o mesmo modelo de nó único do simulador:
+\begin{equation}
+C\,\frac{dT}{dt} = P_{PTC} + k\,(T_{mesa} - T) - UA_{ef}\,(T - T_{sala})
+\end{equation}
+com $C = 12$~kJ/K, $UA = 5{,}8$~W/K (paredes e frestas), $k = 1{,}1$~W/K (mesa para o ar) e $UA_{ef}$ somando as perdas da exaustão, do \textit{damper} e da porta. A constante de tempo $C/UA$ é de cerca de 34~min. A Figura~\ref{fig:gemeo} mostra as três saídas: o espelho, que integra o modelo com as entradas medidas e sem correção pela medida; a previsão da temperatura a 10~min e do tempo até alvo $-$ 2\gC; e a temperatura da sala, aprendida quando a estufa está parada.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figuras/gemeo.png}
+\caption{As três saídas do gêmeo e de onde vem cada entrada. Tudo é lido do Orion e escrito na entidade \texttt{EnclosureTwin}.}
+\label{fig:gemeo}
+\end{figure}
+
+\subsection{Sincronização e validação}
+O gêmeo escreve no Orion a cada 5~s, cerca de 400 amostras por constante de tempo. A Tabela~\ref{tab:gemeo} resume a validação, feita com dados não usados no ajuste.
+
+\begin{table}[H]
+\caption{Validação do gêmeo em dados não usados no ajuste.}
+\label{tab:gemeo}
+\centering
+\footnotesize
+\begin{tabular}{|C{4.1cm}|C{1.9cm}|C{1.3cm}|}
+\hline
+\textbf{Grandeza} & \textbf{Resultado} & \textbf{Critério} \\ \hline
+espelho $\times$ medida, aquecimento do ABS ($n = 543$) & RMS 0,46\gC & $<$ 1\gC \\ \hline
+espelho $\times$ medida, porta aberta 30~s ($n = 647$) & RMS 0,19\gC & $<$ 1\gC \\ \hline
+tempo até 48\gC, previsto $\times$ medido & 24,0 $\times$ 23,1~min (4\,\%) & $<$ 20\,\% \\ \hline
+previsão a 10~min, erro mediano ($n = 24$) & 0,41\gC & $<$ 0,5\gC \\ \hline
+idade do dado no Orion, mediana / p95 ($n = 116$) & 2,89 / 5,76~s & p95 $\leq$ 6~s \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Classificação e maturidade}
+Pela classificação de Kritzinger et al.\ \cite{kritzinger2018}, o sistema é um gêmeo digital: as medidas sobem e os comandos descem sem ninguém no meio, testado com o laço fechado e com o controlador parado. O serviço do gêmeo, sozinho, é uma sombra: ele lê automaticamente, mas não comanda. O que fecha o laço hoje é a máquina de estados do controlador; a previsão informa o usuário, mas ainda não muda nenhum comando. Na escala de Madni et al.\ \cite{madni2019}, o sistema está no nível 2 (gêmeo digital), com um traço do nível 3: a temperatura da sala é aprendida. Para chegar ao nível 3, falta estimar $UA$ e $C$ com os dados de operação.
+
+% ===========================================================================
+\section{Avaliação experimental}
+
+\subsection{Perguntas e configuração}
+Quatro experimentos respondem à pergunta: (X2) a câmara chega e fica na faixa do ABS; (X4) quanto ela cai com a porta aberta por 30~s; (X1) em quanto tempo a porta aberta desliga o aquecedor; e (X3) o que acontece se o Cygnus ou o Orion param. X2 e X4 rodam numa bancada que importa a física, os sensores e o nó do simulador, sem relógio real: 10 sementes (ruído e desvio dos sensores) por sala, com a sala a 18, 25 e 30\gC, ou seja, $n = 30$ por configuração. A bancada concorda com a plataforma inteira: 24,5~min até 48\gC, contra 24,0 e 23,1~min medidos na plataforma. X1 e X3 rodam na plataforma, a 1$\times$.
+
+\subsection{Linhas de base e métricas}
+O sistema proposto (S) é comparado com B1, a estufa fechada sem aquecedor e com a mesa a 100\gC, e com B2, o mesmo aquecedor com um termostato que liga abaixo de 48\gC{} e desliga acima de 52\gC, sem intertravamento de porta. As métricas são o tempo até 48\gC, a fração da impressão a 50~$\pm$~2\gC, o erro em relação ao alvo e a oscilação pico a pico na última hora, sempre em mediana e p95.
+
+\subsection{Aquecimento e estabilidade (X2)}
+A Figura~\ref{fig:aquecimento} e a Tabela~\ref{tab:x2} mostram o resultado. Só fechar não basta: B1 se estabiliza em 36,9\gC{} com a sala a 25\gC{} (31,0 e 41,1\gC{} com a sala a 18 e 30\gC) e nunca entra na faixa, como H1 previa. S e B2 chegam a 48\gC{} no mesmo tempo, 24,5~min, porque os dois aquecem a toda potência até perto do alvo. A diferença aparece em regime: S oscila 0,17\gC{} pico a pico e fica 100\,\% do tempo na faixa; B2 oscila 3,74\gC, acima do limite de 2\gC{} do RNF-05. Com a sala a 18\gC, nenhum dos dois chega em 30~min (36,9~min), e S fica 95,3\,\% na faixa.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figuras/aquecimento.png}
+\caption{Aquecimento do ABS com a sala a 25\gC, mediana de 10 ensaios por configuração. A faixa azul é 50~$\pm$~2\gC.}
+\label{fig:aquecimento}
+\end{figure}
+
+\begin{table}[H]
+\caption{X2, todas as salas: mediana / p95, $n = 30$ por configuração.}
+\label{tab:x2}
+\centering
+\footnotesize
+\begin{tabular}{|C{2.3cm}|C{1.5cm}|C{1.65cm}|C{1.65cm}|}
+\hline
+\textbf{Métrica} & \textbf{B1} & \textbf{B2} & \textbf{S} \\ \hline
+até 48\gC{} (min) & não chega & 24,5 / 36,9 & 24,5 / 36,9 \\ \hline
+na faixa (\%) & 0 / 0 & 98,0 / 100 & 100 / 100 \\ \hline
+erro médio (\textdegree C) & 13,9 / 19,9 & 0,96 / 1,08 & 0,20 / 0,38 \\ \hline
+pico a pico (\textdegree C) & 0,18 / 0,20 & 3,74 / 3,81 & 0,17 / 0,21 \\ \hline
+câmara máx. (\textdegree C) & 36,9 / 41,1 & 52,1 / 52,2 & 50,5 / 50,8 \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Porta aberta (X4 e X1)}
+Com a porta aberta por 30~s durante a impressão, a câmara de S cai 1,44\gC{} (p95 = 1,90\gC) e não sai da faixa; o RNF-09 pedia queda de até 5\gC. B2 parece igual nesse ensaio (1,29\gC, Figura~\ref{fig:porta}), mas porque não desliga o aquecedor com a porta aberta: o ganho de S não está na queda, e sim em não aquecer com a porta aberta.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figuras/porta.png}
+\caption{Porta aberta por 30~s aos 90~min, sala a 25\gC, mediana de 10 ensaios. S cai 1,4\gC{} e não sai da faixa de 50~$\pm$~2\gC.}
+\label{fig:porta}
+\end{figure}
+
+A Figura~\ref{fig:latencia} mostra a latência da porta aberta até o aquecedor desligado ($n = 40$). Pelo intertravamento local, ela é de 493~ms (p95 = 958~ms, máximo de 1011~ms), limitada pelo ciclo de 1~s do nó simulado. Se a decisão passasse pela plataforma (porta até o controlador, mais o comando de volta), seria de 1490~ms (p95 = 1950~ms), no limite dos 2~s do RNF-03, e um dos 40 ensaios passou dele. É esse número que justifica deixar a segurança no nó.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figuras/latencia.png}
+\caption{Da porta aberta até o aquecedor desligado, na plataforma inteira a 1$\times$ ($n = 40$). A linha vermelha é o limite de 2~s do RNF-03.}
+\label{fig:latencia}
+\end{figure}
+
+\subsection{Quedas da plataforma (X3)}
+Com o Orion parado, a porta aberta ainda cortou o aquecedor em 165 a 959~ms (6 de 6 ensaios). Numa parada de 90~s, o nó, sem comandos, desligou o aquecimento sozinho depois de 51,8 a 53,0~s (vigilância de 60~s), e a câmara não passou de 45,6\gC; o sistema voltou ao normal cerca de 4~s depois que o Orion religou. Com o Cygnus parado, o controle não percebeu; o histórico perdeu o tempo da parada mais 6 a 15~s, porque o Orion não reenvia notificações que falharam.
+
+\subsection{Ameaças à validade}
+Todos os números vêm do simulador: a física é um modelo de nó único com parâmetros de projeto, não medidos numa estufa real. As sementes variam só o ruído e o desvio dos sensores, por isso a dispersão dentro de uma sala é pequena. A latência local é um limite superior para o ESP32, não uma medida dele. A concordância entre bancada e plataforma foi conferida num único ponto, com a sala a 25\gC. E o efeito da câmara sobre o empenamento não foi medido aqui: ele vem da literatura da Seção~II.
+
+% ===========================================================================
+\section{Segurança e confiabilidade}
+
+O modelo de ameaças aplicou o método STRIDE a um diagrama com 10 fluxos de dados e quatro fronteiras de confiança, e encontrou 14 ameaças. A mais grave é a falsificação: uma mensagem falsa de ``porta fechada'' ou de ``temperatura baixa'' poderia manter o aquecedor ligado. A defesa implementada fecha o broker MQTT: sem acesso anônimo, três usuários com lista de tópicos (o nó só publica medidas e lê os próprios comandos; só o IoT Agent publica comandos; um observador só lê) e senhas fora do Git. O teste passou em 13 de 13 verificações: conexão anônima e senha errada recusadas, quatro falsificações descartadas, caminho legítimo funcionando; num broker sem a defesa, as mesmas quatro chegam ao destino.
+
+Mesmo com a defesa vencida, a câmara não superaquece, porque o nó decide com os próprios sensores. Com a plataforma vendo 30\gC{} falsos por 3~h e pedindo o maior alvo, a câmara parou em 53,1\gC. Com uma ``porta fechada'' falsa por 10~min, o nó recusou 119 de 120 comandos e o aquecedor ficou ligado 1~s, contra 33~Wh do termostato B2. Com o firmware trocado e o SSR sempre ligado, só o KSD301 protege: a câmara para em 70\gC; sem ele, numa estufa mais isolada, chegaria a 94\gC. Ficam como riscos o MQTT sem TLS, o Orion e a página do controlador sem login (acessíveis só no próprio computador) e a falta de registro de quem mandou cada comando.
+
+% ===========================================================================
+\section{Conclusão}
+
+Uma impressora aberta pode imprimir ABS com uma estufa ativa, e só fechá-la não basta. No modelo validado, fechar a estufa deixa a câmara em 36,9\gC; com o controle ativo, ela chega a 48\gC{} em 24,5~min e fica 100\,\% da impressão a 50~$\pm$~2\gC, com oscilação de 0,17\gC{} contra 3,74\gC{} do termostato. A porta aberta desliga o aquecedor em 493~ms (p95 = 958~ms) pelo nó, contra 1490~ms pela plataforma, e a segurança continua de pé com o Orion fora do ar. O gêmeo prevê o tempo até o alvo com erro de 4\,\%.
+
+As limitações são três: o hardware é simulado, com parâmetros térmicos de projeto; o efeito sobre o empenamento vem da literatura, não de peças impressas; e, com a sala a 18\gC, o aquecimento leva 36,9~min, acima dos 30~min pedidos. Como trabalhos futuros, propõem-se construir a estufa e medir o empenamento de peças de ABS com e sem controle (TRL~5), estimar $UA$ e $C$ com os dados de operação, deixar o controlador usar a previsão do gêmeo para encerrar cedo um pré-aquecimento que não chegará ao alvo e usar TLS no MQTT. O sistema está em TRL~4: integrado e validado em laboratório, com o hardware simulado.
+
+\section{Referências}
+\printbibliography[heading=none]
+
+\section*{Apêndice: reprodutibilidade}
+O código, o \texttt{docker-compose.yml} e os dados brutos estão no repositório do projeto, na tag \texttt{entrega-final}. Na pasta \texttt{plataforma/}, \texttt{cp .env.example .env} e \texttt{docker compose up -d --wait} sobem tudo. A Tabela~\ref{tab:x2} sai de \texttt{python experimentos/tabelas.py}; as Figuras~\ref{fig:aquecimento} e~\ref{fig:latencia}, de \texttt{python experimentos/figuras.py}; os dados de X2 e X4, de \texttt{python experimentos/bancada.py} (cerca de 20~s, sem a plataforma); os de X1 e X3, de \texttt{experimentos/x1\_latencia.py} e \texttt{x3\_robustez.py}, com a plataforma no ar; e a validação do gêmeo, de \texttt{plataforma/gemeo/testar\_gemeo.py}.
+
+\end{document}

@@ -1,0 +1,32 @@
+{
+  "id": "urn:ngsi-ld:PowerRelay:001",
+  "type": "PowerRelay",
+  "relayState": {
+    "type": "Text",
+    "value": "on"
+  },
+  "emergencyStop": {
+    "type": "Boolean",
+    "value": false
+  },
+  "refEnclosure": {
+    "type": "Relationship",
+    "value": "urn:ngsi-ld:Enclosure:001"
+  },
+  "deviceModel": {
+    "type": "Text",
+    "value": "rele 10 A NF"
+  },
+  "placement": {
+    "type": "Text",
+    "value": "caixa de controle"
+  },
+  "dateObserved": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.000Z"
+  },
+  "TimeInstant": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.120Z"
+  }
+}

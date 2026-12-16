@@ -1,0 +1,35 @@
+# ACL do Mosquitto da estufa (E12, docs/modelo-ameacas.md, defesa D1).
+# Regra do Mosquitto: o que não está liberado aqui é negado. Publicação negada é descartada em silêncio
+# (MQTT 3.1.1); inscrição negada não entrega nada.
+# A chave "estufa" é a APIKEY do .env (decisão 0007): trocar a chave exige trocar estas linhas também.
+
+# --- o nó (ESP32 real ou estufa-simulada): publica medidas e respostas, lê só os seus comandos ---------
+user no-estufa
+topic write /json/estufa/+/attrs
+topic write /json/estufa/+/cmdexe
+topic read /estufa/+/cmd
+
+# --- o IoT Agent: lê medidas e respostas de qualquer chave, publica comandos ------------------------------
+# Os "+" no nível da chave são necessários: o agente se inscreve em filtros genéricos (/+/+/attrs) e o
+# Mosquitto compara o filtro inteiro com a regra.
+user iot-agent
+topic read /+/+/attrs
+topic read /+/+/attrs/+
+topic read /+/+/cmdexe
+topic read /+/+/configuration/commands
+topic read /json/+/+/attrs
+topic read /json/+/+/attrs/+
+topic read /json/+/+/cmdexe
+topic read /json/+/+/configuration/commands
+topic read json/+/+/attrs
+topic read json/+/+/attrs/+
+topic read json/+/+/cmdexe
+topic read json/+/+/configuration/commands
+topic write /+/+/cmd
+topic write /+/+/configuration/values
+
+# --- observador: só lê (MQTTX na aula, healthcheck do contêiner, testes da E12) --------------------------
+user observador
+topic read $SYS/#
+topic read /json/estufa/#
+topic read /estufa/#

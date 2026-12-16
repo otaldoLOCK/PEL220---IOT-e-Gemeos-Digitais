@@ -1,0 +1,940 @@
+{
+  "info": {
+    "name": "Estufa — modelo de dados (E4)",
+    "description": "Cria cada entidade do modelo de dados, lê de volta e confere os tipos (Aula 6, seção 6.7). Gerada por plataforma/modelo-de-dados/testar_modelo.py --postman.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Enclosure — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:Enclosure:001\",\n  \"type\": \"Enclosure\",\n  \"name\": {\n    \"type\": \"Text\",\n    \"value\": \"Estufa da Creality Hi\"\n  },\n  \"printerModel\": {\n    \"type\": \"Text\",\n    \"value\": \"Creality Hi + CFS\"\n  },\n  \"material\": {\n    \"type\": \"Text\",\n    \"value\": \"ABS\"\n  },\n  \"mode\": {\n    \"type\": \"Text\",\n    \"value\": \"HEATING\"\n  },\n  \"targetTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 50,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"bedTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 100,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"chamberTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 47.8,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"taskDeadline\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T18:30:00.000Z\"\n  },\n  \"printConfirmed\": {\n    \"type\": \"Boolean\",\n    \"value\": false\n  },\n  \"dateModified\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enclosure — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:Enclosure:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChamberSensor — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:ChamberSensor:001\",\n  \"type\": \"ChamberSensor\",\n  \"temperature\": {\n    \"type\": \"Number\",\n    \"value\": 47.8,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"relativeHumidity\": {\n    \"type\": \"Number\",\n    \"value\": 21.0,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"P1\"\n      }\n    }\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"SHT31-D\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"camara, alto\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChamberSensor — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:ChamberSensor:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "FilamentBoxSensor — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:FilamentBoxSensor:001\",\n  \"type\": \"FilamentBoxSensor\",\n  \"temperature\": {\n    \"type\": \"Number\",\n    \"value\": 31.2,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"relativeHumidity\": {\n    \"type\": \"Number\",\n    \"value\": 18.5,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"P1\"\n      }\n    }\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"SHT31-D\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"compartimento CFS\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "FilamentBoxSensor — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:FilamentBoxSensor:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ElectronicsSensor — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:ElectronicsSensor:001\",\n  \"type\": \"ElectronicsSensor\",\n  \"temperature\": {\n    \"type\": \"Number\",\n    \"value\": 42.1,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"DS18B20\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"base da impressora\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ElectronicsSensor — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:ElectronicsSensor:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DoorSensor — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:DoorSensor:001\",\n  \"type\": \"DoorSensor\",\n  \"doorState\": {\n    \"type\": \"Text\",\n    \"value\": \"closed\"\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"MC-38\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"porta da camara\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DoorSensor — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:DoorSensor:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "SmokeSensor — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:SmokeSensor:001\",\n  \"type\": \"SmokeSensor\",\n  \"smokeLevel\": {\n    \"type\": \"Number\",\n    \"value\": 12.0,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"P1\"\n      }\n    }\n  },\n  \"smokeAlarm\": {\n    \"type\": \"Boolean\",\n    \"value\": false\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"MQ-2\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"teto da camara\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "SmokeSensor — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:SmokeSensor:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Heater — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:Heater:001\",\n  \"type\": \"Heater\",\n  \"heaterPower\": {\n    \"type\": \"Number\",\n    \"value\": 62,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"P1\"\n      }\n    }\n  },\n  \"outletTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 71.4,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"interlock\": {\n    \"type\": \"Text\",\n    \"value\": \"none\"\n  },\n  \"activeSetpoint\": {\n    \"type\": \"Number\",\n    \"value\": 50,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"PTC 200 W + SSR-25DA\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"parede lateral da camara\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Heater — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:Heater:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fan — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:Fan:001\",\n  \"type\": \"Fan\",\n  \"fanRole\": {\n    \"type\": \"Text\",\n    \"value\": \"exhaust\"\n  },\n  \"speed\": {\n    \"type\": \"Number\",\n    \"value\": 20,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"P1\"\n      }\n    }\n  },\n  \"rpm\": {\n    \"type\": \"Number\",\n    \"value\": 640,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"RPM\"\n      }\n    }\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"120 mm PWM 4 fios\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"saida de ar da camara\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fan — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:Fan:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Damper — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:Damper:001\",\n  \"type\": \"Damper\",\n  \"position\": {\n    \"type\": \"Number\",\n    \"value\": 0,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"P1\"\n      }\n    }\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"servo MG90S\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"entrada de ar\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Damper — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:Damper:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PowerRelay — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:PowerRelay:001\",\n  \"type\": \"PowerRelay\",\n  \"relayState\": {\n    \"type\": \"Text\",\n    \"value\": \"on\"\n  },\n  \"emergencyStop\": {\n    \"type\": \"Boolean\",\n    \"value\": false\n  },\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"deviceModel\": {\n    \"type\": \"Text\",\n    \"value\": \"rele 10 A NF\"\n  },\n  \"placement\": {\n    \"type\": \"Text\",\n    \"value\": \"caixa de controle\"\n  },\n  \"dateObserved\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.000Z\"\n  },\n  \"TimeInstant\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PowerRelay — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:PowerRelay:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "EnclosureTwin — cria",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"urn:ngsi-ld:EnclosureTwin:001\",\n  \"type\": \"EnclosureTwin\",\n  \"refEnclosure\": {\n    \"type\": \"Relationship\",\n    \"value\": \"urn:ngsi-ld:Enclosure:001\"\n  },\n  \"predictedTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 49.6,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"predictionHorizon\": {\n    \"type\": \"Number\",\n    \"value\": 600,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"SEC\"\n      }\n    }\n  },\n  \"timeToTarget\": {\n    \"type\": \"Number\",\n    \"value\": 420,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"SEC\"\n      }\n    }\n  },\n  \"modelError\": {\n    \"type\": \"Number\",\n    \"value\": 0.4,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"ambientTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 25.0,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"dateModified\": {\n    \"type\": \"DateTime\",\n    \"value\": \"2026-12-10T14:30:05.120Z\"\n  }\n}"
+        },
+        "url": "{{orion}}/v2/entities"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "EnclosureTwin — lê de volta",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:EnclosureTwin:001"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Teste do modelo de dados (Aula 6, seção 6.7), na aba Tests de um GET /v2/entities/<id> normalizado.",
+              "// Acrescenta: todo atributo Number tem o metadado unitCode.",
+              "pm.test(\"Status 200 OK\", () => pm.response.to.have.status(200));",
+              "const e = pm.response.json();",
+              "pm.test(\"id em URN com o tipo\", () => pm.expect(e.id).to.match(new RegExp(\"^urn:ngsi-ld:\" + e.type + \":\")));",
+              "const regras = {",
+              "    Number: v => typeof v === \"number\",",
+              "    Boolean: v => typeof v === \"boolean\",",
+              "    Text: v => typeof v === \"string\",",
+              "    DateTime: v => !isNaN(Date.parse(v)),",
+              "    Relationship: v => /^urn:ngsi-ld:[A-Z][A-Za-z]+:/.test(v),",
+              "};",
+              "Object.entries(e).filter(([k]) => ![\"id\", \"type\"].includes(k)).forEach(([nome, a]) => {",
+              "    if (!regras[a.type]) return;",
+              "    pm.test(`${nome}: value coerente com o type ${a.type}`, () => pm.expect(regras[a.type](a.value), JSON.stringify(a.value)).to.be.true);",
+              "    if (a.type === \"Number\") pm.test(`${nome}: tem unitCode`, () => pm.expect(a.metadata && a.metadata.unitCode).to.exist);",
+              "});",
+              "pm.test(\"pertence à estufa (refEnclosure)\", () => {",
+              "    if (e.type === \"Enclosure\") return;",
+              "    pm.expect(e.refEnclosure && e.refEnclosure.value).to.eql(\"urn:ngsi-ld:Enclosure:001\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Enclosure — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:Enclosure:001?type=Enclosure"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChamberSensor — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:ChamberSensor:001?type=ChamberSensor"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "FilamentBoxSensor — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:FilamentBoxSensor:001?type=FilamentBoxSensor"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "ElectronicsSensor — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:ElectronicsSensor:001?type=ElectronicsSensor"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "DoorSensor — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:DoorSensor:001?type=DoorSensor"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "SmokeSensor — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:SmokeSensor:001?type=SmokeSensor"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Heater — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:Heater:001?type=Heater"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Fan — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:Fan:001?type=Fan"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Damper — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:Damper:001?type=Damper"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "PowerRelay — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:PowerRelay:001?type=PowerRelay"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "EnclosureTwin — remove",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{orion}}/v2/entities/urn:ngsi-ld:EnclosureTwin:001?type=EnclosureTwin"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"204 No Content\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "orion",
+      "value": "http://localhost:1026"
+    }
+  ],
+  "auth": null,
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "pm.request.headers.upsert({key: 'fiware-service', value: 'fei'});",
+          "pm.request.headers.upsert({key: 'fiware-servicepath', value: '/teste_modelo'});"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+# Estufa inteligente para Creality Hi + CFS — plataforma FIWARE (base: Aula 8, pasta fiware/)
+#
+# Para subir (nesta pasta):
+#     cp .env.example .env
+#     docker compose up -d --wait
+#
+# O que sobe em cada etapa do roteiro (docs/05-roteiro-de-desenvolvimento.md):
+#   E5  mongo-db, orion, mosquitto, iot-agent, provisionador
+#   E6  estufa-simulada (o nó e a física; página em http://localhost:8080)
+#   E7  controlador (página da tarefa em http://localhost:5001)
+#   E8  mysql-db + cygnus (histórico, decisão 0004; consultas em http://localhost:3306)
+#   E9  mysql-usuarios + grafana (painel pronto em http://localhost:3000)
+#   E10 gemeo (o modelo térmico acompanhando a estufa; estado em http://localhost:5002/status)
+#   E12 mosquitto sem anônimo: usuário, senha (.env) e ACL por tópico (mosquitto/acl); docs/modelo-ameacas.md
+#   E13 nada novo sobe: o mesmo comando funciona num clone limpo (decisão 0008); pull_policy: build nas 4 imagens nossas
+#
+# O provisionador roda uma vez e sai: cria a estufa no Orion, o grupo de serviço e os 13 dispositivos no IoT Agent.
+# Ele não apaga nada e pode rodar de novo sem efeito colateral (o que já existe é mantido).
+#
+# Os dados ficam em volumes nomeados (estufa_mongo-db, estufa_mosquitto-data, estufa_mysql-db, estufa_grafana-data): parar e subir de novo NÃO apaga o
+# Orion. Só "docker compose down -v" apaga tudo — não use, a menos que queira começar do zero.
+#
+# Endereços: do computador use localhost:<porta>; entre contêineres use <nome do serviço>:<porta>.
+
+name: estufa
+
+services:
+
+  # --- E5.1 · contexto: o presente da estufa ---------------------------------------
+  mongo-db:
+    image: mongo:6.0.28   # versão exata (E13)
+    hostname: mongo-db
+    container_name: estufa-mongo
+    restart: unless-stopped
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_MONGO:-27017}:27017"   # para inspecionar com o MongoDB Compass, se quiser
+    volumes:
+      - mongo-db:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+
+  orion:
+    image: quay.io/fiware/orion:4.1.0
+    hostname: orion
+    container_name: estufa-orion
+    restart: unless-stopped
+    tmpfs:
+      - /tmp      # o PID do Orion fica aqui: num desligamento brusco o arquivo sobrava e o Orion não voltava
+    depends_on:
+      mongo-db:
+        condition: service_healthy
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_ORION:-1026}:1026"     # API NGSI v2
+    command: -dbURI mongodb://mongo-db -logLevel WARN
+    healthcheck:
+      test: curl --fail -s http://localhost:1026/version || exit 1
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- E5.2 · mensagens: o broker MQTT ----------------------------------------------
+  mosquitto:
+    image: eclipse-mosquitto:2.0.18
+    hostname: mosquitto
+    container_name: estufa-mosquitto
+    restart: unless-stopped
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_MQTT:-1883}:1883"      # MQTT: IoT Agent, nó (simulado ou ESP32) e MQTTX
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/acl:/mosquitto/config/acl.modelo:ro    # E12: quem publica e lê o quê (copiado na subida)
+      - mosquitto-data:/mosquitto/data
+    tmpfs:
+      - /mosquitto/senhas      # E12: o arquivo de senhas nasce aqui, na memória, a cada subida
+    environment:
+      - MQTT_SENHA_NO=${MQTT_SENHA_NO:?defina MQTT_SENHA_NO no .env}
+      - MQTT_SENHA_IOTA=${MQTT_SENHA_IOTA:?defina MQTT_SENHA_IOTA no .env}
+      - MQTT_SENHA_OBSERVADOR=${MQTT_SENHA_OBSERVADOR:?defina MQTT_SENHA_OBSERVADOR no .env}
+    # E12 (defesa D1): gera o arquivo de senhas (hash PBKDF2) a partir do .env e só então sobe o broker.
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        f=/mosquitto/senhas/passwd && touch $$f &&
+        mosquitto_passwd -b $$f no-estufa "$$MQTT_SENHA_NO" &&
+        mosquitto_passwd -b $$f iot-agent "$$MQTT_SENHA_IOTA" &&
+        mosquitto_passwd -b $$f observador "$$MQTT_SENHA_OBSERVADOR" &&
+        cp /mosquitto/config/acl.modelo /mosquitto/senhas/acl &&
+        chown mosquitto:mosquitto $$f /mosquitto/senhas/acl && chmod 0600 $$f /mosquitto/senhas/acl &&
+        exec /docker-entrypoint.sh /usr/sbin/mosquitto -c /mosquitto/config/mosquitto.conf
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -u observador -P \"$$MQTT_SENHA_OBSERVADOR\" -t '$$SYS/broker/version' -C 1 -W 3"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- E5.3 · tradução MQTT ↔ NGSI ---------------------------------------------------
+  iot-agent:
+    image: quay.io/fiware/iotagent-json:3.7.0-distroless
+    hostname: iot-agent
+    container_name: estufa-iot-agent
+    restart: unless-stopped
+    depends_on:
+      orion:
+        condition: service_healthy
+      mongo-db:
+        condition: service_healthy
+      mosquitto:
+        condition: service_healthy
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_IOTA:-4041}:4041"      # API de provisionamento
+    environment:
+      - IOTA_CB_HOST=orion
+      - IOTA_CB_PORT=1026
+      - IOTA_CB_NGSI_VERSION=v2
+      - IOTA_NORTH_PORT=4041
+      - IOTA_REGISTRY_TYPE=mongodb                 # grupos e dispositivos sobrevivem a reinícios
+      - IOTA_MONGO_HOST=mongo-db
+      - IOTA_MONGO_PORT=27017
+      - IOTA_MONGO_DB=iotagentjson
+      - IOTA_MQTT_HOST=mosquitto
+      - IOTA_MQTT_PORT=1883
+      - IOTA_MQTT_USERNAME=iot-agent               # E12: o broker não aceita mais conexão anônima
+      - IOTA_MQTT_PASSWORD=${MQTT_SENHA_IOTA:?defina MQTT_SENHA_IOTA no .env}
+      - IOTA_DEFAULT_TRANSPORT=MQTT
+      - IOTA_PROVIDER_URL=http://iot-agent:4041    # para onde o Orion encaminha os comandos
+      - IOTA_DEFAULT_RESOURCE=/iot/json
+      - IOTA_TIMESTAMP=true                        # acrescenta TimeInstant (hora da chegada) — decisão 0007
+      - IOTA_AUTOCAST=true                         # "47.8" vira número quando o atributo é Number
+      - IOTA_LOG_LEVEL=INFO
+    # Sem healthcheck próprio: a imagem distroless não tem curl. O provisionador espera a API responder.
+
+  # --- E5.4 · provisionamento (roda uma vez e sai) ----------------------------------
+  provisionador:
+    build: ./provisionador
+    image: estufa/provisionador
+    pull_policy: build   # imagem feita aqui, nunca baixada: sem "pull access denied" na primeira subida (E13)
+    container_name: estufa-provisionador
+    depends_on:
+      orion:
+        condition: service_healthy
+      iot-agent:
+        condition: service_started
+    restart: "no"
+    environment:
+      - ORION=http://orion:1026
+      - IOTA=http://iot-agent:4041
+      - FIWARE_SERVICE=${FIWARE_SERVICE:-fei}
+      - FIWARE_SERVICEPATH=${FIWARE_SERVICEPATH:-/pel220}
+      - APIKEY=${APIKEY:-estufa}
+      - CYGNUS_NOTIFY=http://cygnus:5050/notify   # passo 5: a subscrição do histórico (E8)
+
+  # --- E6 · o nó simulado e a física (decisão 0005) ---------------------------------
+  estufa-simulada:
+    # Faz o papel do ESP32: mesmo contrato MQTT. Só publica depois de conferir o provisionamento.
+    # Página com verdade × medida × plataforma, portas, cenário e falhas: http://localhost:8080
+    # Acompanhe: docker logs -f estufa-simulada
+    build: ./simulador
+    image: estufa/simulador
+    pull_policy: build   # imagem feita aqui, nunca baixada: sem "pull access denied" na primeira subida (E13)
+    hostname: estufa-simulada
+    container_name: estufa-simulada
+    depends_on:
+      mosquitto:
+        condition: service_healthy
+      provisionador:
+        condition: service_completed_successfully
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_SIMULADOR:-8080}:8080"
+    volumes:
+      - ../config/limites.json:/app/limites.json:ro                 # os mesmos limites do projeto
+      - ./provisionador/dispositivos.json:/app/dispositivos.json:ro # a mesma lista do provisionador
+    environment:
+      - MQTT_HOST=mosquitto
+      - MQTT_USUARIO=no-estufa           # E12: o mesmo usuário que o ESP32 real usaria
+      - MQTT_SENHA=${MQTT_SENHA_NO:?defina MQTT_SENHA_NO no .env}
+      - IOTA=http://iot-agent:4041
+      - APIKEY=${APIKEY:-estufa}
+      - FIWARE_SERVICE=${FIWARE_SERVICE:-fei}
+      - FIWARE_SERVICEPATH=${FIWARE_SERVICEPATH:-/pel220}
+      - ACELERACAO=${ACELERACAO:-1}      # 1 s real = N s simulados (60 = uma hora por minuto)
+      - PUBLICAR_S=5                     # período de publicação, em segundos reais (RF-01)
+      - WATCHDOG_S=${WATCHDOG_S:-60}     # sem comando da plataforma por N s → interlock comms
+      - T_SALA=${T_SALA:-25}
+      - UR_SALA=55
+      - T_SALA_REF=25                    # o que o nó supõe da sala na antecipação (ele não a mede)
+      - SEMENTE=1                        # ruído repetível entre ensaios
+    restart: unless-stopped
+
+  # --- E7 · decisão: o controlador da tarefa ------------------------------------------
+  controlador:
+    # Subscrição no Orion → máquina de estados (perfis, tempo da tarefa) → comandos ao Orion.
+    # Repete o setpoint a cada 20 s: o nó desliga o aquecedor após 60 s sem comando (watchdog).
+    # Página do usuário: http://localhost:5001  ·  docker logs -f estufa-controlador
+    build: ./controlador
+    image: estufa/controlador
+    pull_policy: build   # imagem feita aqui, nunca baixada: sem "pull access denied" na primeira subida (E13)
+    hostname: controlador
+    container_name: estufa-controlador
+    depends_on:
+      orion:
+        condition: service_healthy
+      provisionador:
+        condition: service_completed_successfully
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_CONTROLADOR:-5001}:5001"
+    volumes:
+      - ../config/limites.json:/app/limites.json:ro
+    environment:
+      - ORION=http://orion:1026
+      - FIWARE_SERVICE=${FIWARE_SERVICE:-fei}
+      - FIWARE_SERVICEPATH=${FIWARE_SERVICEPATH:-/pel220}
+      - NOTIFICAR_EM=http://controlador:5001/notify
+      - ACELERACAO=${ACELERACAO:-1}      # o mesmo relógio do simulador
+      - REPETIR_S=20
+    restart: unless-stopped
+
+  # --- E8 · histórico: o passado da estufa (decisão 0004) ------------------------------
+  mysql-db:
+    # O banco do histórico. Volume nomeado: o histórico sobrevive a "down" e "up".
+    # Do computador: mysql -h 127.0.0.1 -P 3306 -u root -p   (senha em .env)  ·  ou MySQL Workbench / DBeaver
+    image: mysql:8.0.46   # versão exata (E13): "8.0" sozinho muda quando sai correção
+    hostname: mysql-db
+    container_name: estufa-mysql
+    restart: unless-stopped
+    # O conector JDBC do Cygnus é antigo e não fala o caching_sha2_password, padrão do MySQL 8.
+    command: --default-authentication-plugin=mysql_native_password
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_MYSQL:-3306}:3306"
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_SENHA:?defina MYSQL_SENHA no .env}
+      - MYSQL_ROOT_HOST=%
+    volumes:
+      - mysql-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+
+  cygnus:
+    # Recebe as notificações do Orion (subscrição criada pelo provisionador) e grava uma linha por atributo.
+    # Acompanhe: docker logs -f estufa-cygnus  ·  versão: http://localhost:5080/v1/version
+    image: fiware/cygnus-ngsi:3.11.0
+    hostname: cygnus
+    container_name: estufa-cygnus
+    restart: unless-stopped
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_CYGNUS_API:-5080}:5080"   # API de gestão (só leitura de estado)
+    environment:
+      - CYGNUS_MYSQL_SERVICE_PORT=5050     # a porta em que o Orion notifica (só dentro da rede do Compose)
+      - CYGNUS_MYSQL_HOST=mysql-db
+      - CYGNUS_MYSQL_PORT=3306
+      - CYGNUS_MYSQL_USER=root
+      - CYGNUS_MYSQL_PASS=${MYSQL_SENHA:?defina MYSQL_SENHA no .env}
+      - CYGNUS_SERVICE_PORT=5050
+      - CYGNUS_API_PORT=5080
+      - CYGNUS_LOG_LEVEL=WARN              # INFO registra cada INSERT: útil para aprender, mas enche o log
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:5080/v1/version || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  # --- E9 · o painel (marco da Aula 8) --------------------------------------------------
+  mysql-usuarios:
+    # Roda uma vez e sai: cria (ou atualiza) o usuário "grafana", só de leitura no banco fei.
+    # Idempotente, e funciona também com o volume do MySQL já criado (o initdb.d só roda num volume novo).
+    image: mysql:8.0.46   # versão exata (E13): "8.0" sozinho muda quando sai correção
+    container_name: estufa-mysql-usuarios
+    depends_on:
+      mysql-db:
+        condition: service_healthy
+    restart: "no"
+    environment:
+      - MYSQL_PWD=${MYSQL_SENHA:?defina MYSQL_SENHA no .env}
+      - SENHA_GRAFANA=${GRAFANA_MYSQL_SENHA:?defina GRAFANA_MYSQL_SENHA no .env}
+    entrypoint: ["sh", "-c"]
+    command:
+      - >-
+        mysql -h mysql-db -uroot -e "
+        CREATE USER IF NOT EXISTS 'grafana'@'%' IDENTIFIED WITH mysql_native_password BY '$$SENHA_GRAFANA';
+        ALTER USER 'grafana'@'%' IDENTIFIED WITH mysql_native_password BY '$$SENHA_GRAFANA';
+        GRANT SELECT ON fei.* TO 'grafana'@'%';
+        FLUSH PRIVILEGES;" && echo "usuario grafana pronto: so leitura em fei.*"
+
+  grafana:
+    # Painel provisionado: fonte de dados e painel aparecem prontos depois do "up" (RNF-06).
+    # http://localhost:3000 abre o painel direto, sem login (só leitura); para editar, entre como admin (.env).
+    image: grafana/grafana:10.4.0
+    hostname: grafana
+    container_name: estufa-grafana
+    restart: unless-stopped
+    depends_on:
+      mysql-usuarios:
+        condition: service_completed_successfully
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_GRAFANA:-3000}:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/paineis:/etc/grafana/paineis:ro
+      - grafana-data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_SENHA:?defina GRAFANA_SENHA no .env}
+      - GRAFANA_MYSQL_SENHA=${GRAFANA_MYSQL_SENHA:?defina GRAFANA_MYSQL_SENHA no .env}
+      - GF_AUTH_ANONYMOUS_ENABLED=true          # quem abre a página vê o painel, sem login
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer       # ... mas só vê: editar exige o admin
+      - GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH=/etc/grafana/paineis/estufa.json
+      - GF_USERS_DEFAULT_LANGUAGE=pt-BR
+      - GF_ANALYTICS_REPORTING_ENABLED=false
+      - GF_ANALYTICS_CHECK_FOR_UPDATES=false
+      - GF_NEWS_NEWS_FEED_ENABLED=false
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health | grep -q ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s
+
+  # --- E10 · o gêmeo digital ------------------------------------------------------------
+  gemeo:
+    # Espelho (modelo com as entradas medidas), previsão a 10 min, tempo até o alvo e a sala estimada,
+    # gravados na EnclosureTwin:001. Só lê a plataforma: nunca a verdade do simulador.
+    # Estado: http://localhost:5002/status  ·  docker logs -f estufa-gemeo
+    build: ./gemeo
+    image: estufa/gemeo
+    pull_policy: build   # imagem feita aqui, nunca baixada: sem "pull access denied" na primeira subida (E13)
+    hostname: gemeo
+    container_name: estufa-gemeo
+    depends_on:
+      orion:
+        condition: service_healthy
+      provisionador:
+        condition: service_completed_successfully
+    ports:
+      - "${BIND:-127.0.0.1}:${PORTA_GEMEO:-5002}:5002"
+    environment:
+      - ORION=http://orion:1026
+      - FIWARE_SERVICE=${FIWARE_SERVICE:-fei}
+      - FIWARE_SERVICEPATH=${FIWARE_SERVICEPATH:-/pel220}
+      - NOTIFICAR_EM=http://gemeo:5002/notify
+      - ACELERACAO=${ACELERACAO:-1}      # o mesmo relógio do simulador e do controlador
+      - T_SALA_GEMEO=25                  # chute inicial da sala; o gêmeo a aprende em IDLE
+      - HORIZONTE_S=600
+    restart: unless-stopped
+
+volumes:
+  mongo-db:
+  mosquitto-data:
+  mysql-db:
+  grafana-data:

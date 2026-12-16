@@ -1,0 +1,1949 @@
+{
+  "uid": "estufa",
+  "title": "Estufa · Creality Hi + CFS",
+  "tags": [
+    "estufa",
+    "E9"
+  ],
+  "description": "Painel da estufa inteligente (E9). Responde às três perguntas do RF-07. Gerado por plataforma/grafana/gerar_painel.py: não edite o JSON.",
+  "timezone": "browser",
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": false,
+  "graphTooltip": 1,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m"
+    ]
+  },
+  "links": [
+    {
+      "title": "Tarefa (controlador)",
+      "url": "http://localhost:5001",
+      "type": "link",
+      "targetBlank": true,
+      "icon": "external link"
+    },
+    {
+      "title": "Simulador",
+      "url": "http://localhost:8080",
+      "type": "link",
+      "targetBlank": true,
+      "icon": "external link"
+    }
+  ],
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "row",
+      "title": "1 · A câmara está no alvo agora?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Câmara (média de S1 e S2)",
+      "description": "Média dos dois sensores da câmara, última leitura gravada.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT ((SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_ChamberSensor_001_ChamberSensor` WHERE attrName = 'temperature' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) + (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_ChamberSensor_002_ChamberSensor` WHERE attrName = 'temperature' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1)) / 2 AS `Câmara`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Alvo do usuário",
+      "description": "targetTemperature da estufa, escrito pelo controlador (E7).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 4,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` WHERE attrName = 'targetTemperature' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) AS `Alvo`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 0,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "sem tarefa",
+                  "color": "#8e8e8e"
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Desvio do alvo",
+      "description": "Câmara − alvo. Verde: dentro de ± 2 °C (RNF-02). Azul: abaixo. Laranja: acima.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 7,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CASE WHEN alvo > 0 THEN camara - alvo END AS `Desvio`\nFROM (SELECT ((SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_ChamberSensor_001_ChamberSensor` WHERE attrName = 'temperature' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) + (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_ChamberSensor_002_ChamberSensor` WHERE attrName = 'temperature' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1)) / 2 AS camara,\n             (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` WHERE attrName = 'targetTemperature' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) AS alvo) x",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": -2
+              },
+              {
+                "color": "orange",
+                "value": 2.0001
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Modo da estufa",
+      "description": "Estado da máquina de estados do controlador (Figura E7-2).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 10,
+        "y": 1,
+        "w": 5,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT (SELECT attrValue FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` WHERE attrName = 'mode' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) AS `Modo`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "IDLE": {
+                  "color": "#8e8e8e",
+                  "text": "IDLE · ocioso",
+                  "index": 0
+                },
+                "HEATING": {
+                  "color": "orange",
+                  "text": "HEATING · aquecendo",
+                  "index": 1
+                },
+                "STABLE": {
+                  "color": "green",
+                  "text": "STABLE · no alvo",
+                  "index": 2
+                },
+                "PRINTING": {
+                  "color": "dark-green",
+                  "text": "PRINTING · imprimindo",
+                  "index": 3
+                },
+                "DOOR_OPEN": {
+                  "color": "yellow",
+                  "text": "DOOR_OPEN · porta aberta",
+                  "index": 4
+                },
+                "COOLING": {
+                  "color": "blue",
+                  "text": "COOLING · resfriando",
+                  "index": 5
+                },
+                "CRITICAL": {
+                  "color": "red",
+                  "text": "CRITICAL",
+                  "index": 6
+                },
+                "SAFE_MODE": {
+                  "color": "red",
+                  "text": "SAFE_MODE",
+                  "index": 7
+                },
+                "EMERGENCY": {
+                  "color": "dark-red",
+                  "text": "EMERGENCY",
+                  "index": 8
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 6,
+      "type": "stat",
+      "title": "Intertravamento do nó",
+      "description": "Quem desliga o aquecedor por segurança é o nó (decisão 0002); aqui só se vê.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 15,
+        "y": 1,
+        "w": 3,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT (SELECT attrValue FROM `pel220_urn_ngsi-ld_Heater_001_Heater` WHERE attrName = 'interlock' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) AS `Intertravamento`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "none": {
+                  "color": "green",
+                  "text": "nenhum",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": ".+",
+                "result": {
+                  "color": "red",
+                  "index": 0
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 7,
+      "type": "bargauge",
+      "title": "Idade do dado",
+      "description": "Segundos desde a última linha gravada de cada entidade. Normal: até ~6 s. Cresce se o nó, o Orion, o Cygnus ou o controlador param (X3).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 1,
+        "w": 6,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT\n  (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MAX(CAST(recvTimeTs AS UNSIGNED))) / 1000 FROM `pel220_urn_ngsi-ld_ChamberSensor_001_ChamberSensor`) AS `câmara S1`,\n  (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MAX(CAST(recvTimeTs AS UNSIGNED))) / 1000 FROM `pel220_urn_ngsi-ld_ChamberSensor_002_ChamberSensor`) AS `câmara S2`,\n  (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MAX(CAST(recvTimeTs AS UNSIGNED))) / 1000 FROM `pel220_urn_ngsi-ld_FilamentBoxSensor_001_FilamentBoxSensor`) AS `CFS`,\n  (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MAX(CAST(recvTimeTs AS UNSIGNED))) / 1000 FROM `pel220_urn_ngsi-ld_Heater_001_Heater`) AS `aquecedor`,\n  (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MAX(CAST(recvTimeTs AS UNSIGNED))) / 1000 FROM `pel220_urn_ngsi-ld_Fan_001_Fan`) AS `exaustão`,\n  (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MAX(CAST(recvTimeTs AS UNSIGNED))) / 1000 FROM `pel220_urn_ngsi-ld_DoorSensor_001_DoorSensor`) AS `porta câmara`,\n  (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MAX(CAST(recvTimeTs AS UNSIGNED))) / 1000 FROM `pel220_urn_ngsi-ld_DoorSensor_002_DoorSensor`) AS `porta CFS`,\n  (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MAX(CAST(recvTimeTs AS UNSIGNED))) / 1000 FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure`) AS `estufa (controlador)`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 0,
+          "min": 0,
+          "max": 60,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 15
+              },
+              {
+                "color": "red",
+                "value": 60
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "sizing": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Temperatura da câmara × alvo",
+      "description": "S1 e S2 são os dois sensores da câmara. O alvo enviado ao nó difere do alvo do usuário pela correção de regime do controlador (E7).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 18,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'câmara S1' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_ChamberSensor_001_ChamberSensor` WHERE attrName = 'temperature' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nUNION ALL\nSELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'câmara S2' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_ChamberSensor_002_ChamberSensor` WHERE attrName = 'temperature' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nUNION ALL\nSELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'alvo do usuário' AS metric, NULLIF(CAST(attrValue AS DECIMAL(8,2)), 0) AS value FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` WHERE attrName = 'targetTemperature' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nUNION ALL\nSELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'alvo enviado ao nó' AS metric, NULLIF(CAST(attrValue AS DECIMAL(8,2)), 0) AS value FROM `pel220_urn_ngsi-ld_Heater_001_Heater` WHERE attrName = 'activeSetpoint' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nORDER BY time",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "min": null,
+          "max": null,
+          "custom": {
+            "lineWidth": 2,
+            "spanNulls": 30000,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "axisSoftMin": null
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "alvo do usuário"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "alvo enviado ao nó"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Aquecedor, exaustão e damper",
+      "description": "Potência do PTC (%), velocidade da exaustão (%) e abertura do damper (%).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 9,
+        "w": 6,
+        "h": 5
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'aquecedor PTC' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_Heater_001_Heater` WHERE attrName = 'heaterPower' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nUNION ALL\nSELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'exaustão' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_Fan_001_Fan` WHERE attrName = 'speed' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nUNION ALL\nSELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'damper' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_Damper_001_Damper` WHERE attrName = 'position' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nORDER BY time",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "spanNulls": 30000,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "axisSoftMin": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "state-timeline",
+      "title": "Estados",
+      "description": "Uma faixa por estado: o modo da estufa, as portas, o intertravamento do nó e o ventilador da sílica. Buracos em branco são intervalos sem dados no histórico.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 7
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, attrValue AS `modo da estufa` FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` WHERE attrName = 'mode' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000 ORDER BY CAST(recvTimeTs AS UNSIGNED)",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, attrValue AS `porta da câmara` FROM `pel220_urn_ngsi-ld_DoorSensor_001_DoorSensor` WHERE attrName = 'doorState' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000 ORDER BY CAST(recvTimeTs AS UNSIGNED)",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, attrValue AS `intertravamento` FROM `pel220_urn_ngsi-ld_Heater_001_Heater` WHERE attrName = 'interlock' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000 ORDER BY CAST(recvTimeTs AS UNSIGNED)",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, attrValue AS `porta da CFS` FROM `pel220_urn_ngsi-ld_DoorSensor_002_DoorSensor` WHERE attrName = 'doorState' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000 ORDER BY CAST(recvTimeTs AS UNSIGNED)",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, attrValue AS `ventilador da sílica (A9)` FROM `pel220_urn_ngsi-ld_Fan_003_Fan` WHERE attrName = 'state' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000 ORDER BY CAST(recvTimeTs AS UNSIGNED)",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "closed": {
+                  "color": "green",
+                  "text": "fechada",
+                  "index": 0
+                },
+                "open": {
+                  "color": "yellow",
+                  "text": "aberta",
+                  "index": 1
+                },
+                "none": {
+                  "color": "green",
+                  "text": "nenhum",
+                  "index": 2
+                },
+                "on": {
+                  "color": "blue",
+                  "text": "ligado",
+                  "index": 3
+                },
+                "off": {
+                  "color": "#8e8e8e",
+                  "text": "desligado",
+                  "index": 4
+                },
+                "IDLE": {
+                  "color": "#8e8e8e",
+                  "text": "IDLE",
+                  "index": 5
+                },
+                "HEATING": {
+                  "color": "orange",
+                  "text": "HEATING",
+                  "index": 6
+                },
+                "STABLE": {
+                  "color": "green",
+                  "text": "STABLE",
+                  "index": 7
+                },
+                "PRINTING": {
+                  "color": "dark-green",
+                  "text": "PRINTING",
+                  "index": 8
+                },
+                "DOOR_OPEN": {
+                  "color": "yellow",
+                  "text": "DOOR_OPEN",
+                  "index": 9
+                },
+                "COOLING": {
+                  "color": "blue",
+                  "text": "COOLING",
+                  "index": 10
+                },
+                "CRITICAL": {
+                  "color": "red",
+                  "text": "CRITICAL",
+                  "index": 11
+                },
+                "SAFE_MODE": {
+                  "color": "red",
+                  "text": "SAFE_MODE",
+                  "index": 12
+                },
+                "EMERGENCY": {
+                  "color": "dark-red",
+                  "text": "EMERGENCY",
+                  "index": 13
+                },
+                "overtemp": {
+                  "color": "red",
+                  "text": "overtemp",
+                  "index": 14
+                },
+                "runaway": {
+                  "color": "red",
+                  "text": "runaway",
+                  "index": 15
+                },
+                "sensor": {
+                  "color": "red",
+                  "text": "sensor",
+                  "index": 16
+                },
+                "fan": {
+                  "color": "red",
+                  "text": "fan",
+                  "index": 17
+                },
+                "door": {
+                  "color": "red",
+                  "text": "door",
+                  "index": 18
+                },
+                "comms": {
+                  "color": "red",
+                  "text": "comms",
+                  "index": 19
+                },
+                "estop": {
+                  "color": "red",
+                  "text": "estop",
+                  "index": 20
+                },
+                "smoke": {
+                  "color": "red",
+                  "text": "smoke",
+                  "index": 21
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#8e8e8e",
+                "value": null
+              }
+            ]
+          },
+          "custom": {
+            "fillOpacity": 80,
+            "lineWidth": 0
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "mergeValues": true,
+        "showValue": "auto",
+        "alignValue": "left",
+        "rowHeight": 0.8,
+        "legend": {
+          "showLegend": false
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "row",
+      "title": "2 · Quanto tempo levou para estabilizar? A impressão ficou na faixa?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 21,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 12,
+      "type": "stat",
+      "title": "Aquecimento até alvo − 2 °C",
+      "description": "Do último IDLE → HEATING da janela até a câmara chegar a alvo − 2 °C. RNF-01: ≤ 30 min (ABS, sala a 25 °C). Em tempo real: com o simulador acelerado, divida pelo fator.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT (MIN(e.ts) - MAX(h.inicio)) / 60000 AS `até alvo − 2 °C (min)`\nFROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e, (SELECT (SELECT MAX(ts) FROM (SELECT ts, modo, anterior FROM (\n         SELECT ts, modo, LAG(modo) OVER (ORDER BY ts) AS anterior FROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e0) t0\n       WHERE anterior IS NULL OR modo <> anterior) t1\n       WHERE modo = 'HEATING' AND (anterior IS NULL OR anterior IN ('IDLE', 'COOLING'))\n         AND ts BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000) AS inicio) h\nWHERE e.ts > h.inicio AND e.alvo > 0 AND e.camara >= e.alvo - 2",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 30
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 13,
+      "type": "stat",
+      "title": "Aquecimento até estável",
+      "description": "Do último IDLE → HEATING da janela até STABLE (|T − alvo| < 1 °C por 60 s) ou PRINTING.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 22,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT (MIN(t.ts) - MAX(h.inicio)) / 60000 AS `até estável (min)`\nFROM (SELECT ts, modo, anterior FROM (\n         SELECT ts, modo, LAG(modo) OVER (ORDER BY ts) AS anterior FROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e0) t0\n       WHERE anterior IS NULL OR modo <> anterior) t, (SELECT (SELECT MAX(ts) FROM (SELECT ts, modo, anterior FROM (\n         SELECT ts, modo, LAG(modo) OVER (ORDER BY ts) AS anterior FROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e0) t0\n       WHERE anterior IS NULL OR modo <> anterior) t1\n       WHERE modo = 'HEATING' AND (anterior IS NULL OR anterior IN ('IDLE', 'COOLING'))\n         AND ts BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000) AS inicio) h\nWHERE t.ts > h.inicio AND t.modo IN ('STABLE', 'PRINTING')",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 14,
+      "type": "stat",
+      "title": "Imprimindo dentro de ± 2 °C",
+      "description": "Fração das leituras em PRINTING com |câmara − alvo| ≤ 2 °C, na última tarefa da janela. RNF-02: ≥ 95 %.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 22,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT 100 * AVG(ABS(camara - alvo) <= 2) AS `dentro de ± 2 °C`\nFROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e, (SELECT (SELECT MAX(ts) FROM (SELECT ts, modo, anterior FROM (\n         SELECT ts, modo, LAG(modo) OVER (ORDER BY ts) AS anterior FROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e0) t0\n       WHERE anterior IS NULL OR modo <> anterior) t1\n       WHERE modo = 'HEATING' AND (anterior IS NULL OR anterior IN ('IDLE', 'COOLING'))\n         AND ts BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000) AS inicio) h WHERE modo = 'PRINTING' AND e.ts >= h.inicio",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 95
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 15,
+      "type": "stat",
+      "title": "Oscilação imprimindo (pico a pico)",
+      "description": "Máximo − mínimo da câmara em PRINTING, na última tarefa da janela. RNF-05: ≤ 2 °C. Inclui o ruído dos sensores; uma porta aberta durante a impressão também entra aqui.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 22,
+        "w": 6,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT MAX(camara) - MIN(camara) AS `pico a pico`\nFROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e, (SELECT (SELECT MAX(ts) FROM (SELECT ts, modo, anterior FROM (\n         SELECT ts, modo, LAG(modo) OVER (ORDER BY ts) AS anterior FROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e0) t0\n       WHERE anterior IS NULL OR modo <> anterior) t1\n       WHERE modo = 'HEATING' AND (anterior IS NULL OR anterior IN ('IDLE', 'COOLING'))\n         AND ts BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000) AS inicio) h WHERE modo = 'PRINTING' AND e.ts >= h.inicio",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 2,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 2.0001
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 16,
+      "type": "row",
+      "title": "3 · A sílica da CFS está saturando?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 26,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "Umidade da CFS e da câmara",
+      "description": "Linhas: o A9 liga acima de 20 % e desliga abaixo de 17 %; 35 % é o aviso de filamento úmido. A UR da câmara cai sozinha ao aquecer.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 27,
+        "w": 16,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'UR da CFS' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_FilamentBoxSensor_001_FilamentBoxSensor` WHERE attrName = 'relativeHumidity' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nUNION ALL\nSELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'UR da câmara' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_ChamberSensor_001_ChamberSensor` WHERE attrName = 'relativeHumidity' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nORDER BY time",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 70,
+          "custom": {
+            "lineWidth": 2,
+            "spanNulls": 30000,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "axisSoftMin": 0,
+            "thresholdsStyle": {
+              "mode": "line+area"
+            }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 17
+              },
+              {
+                "color": "yellow",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 35
+              }
+            ]
+          },
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "title": "UR da CFS agora",
+      "description": "Alvo 20 %, aviso 35 %, alerta 50 % (config/limites.json, cfs).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 27,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_FilamentBoxSensor_001_FilamentBoxSensor` WHERE attrName = 'relativeHumidity' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) AS `UR da CFS`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 20
+              },
+              {
+                "color": "orange",
+                "value": 35
+              },
+              {
+                "color": "red",
+                "value": 50
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "Sílica (F17)",
+      "description": "Saturada se o A9 ficou ligado os últimos 30 min e a UR da CFS não caiu 2 pontos. Usa sempre os últimos 30 min reais, não a janela do painel.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 31,
+        "w": 8,
+        "h": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CASE\n    WHEN ligado IS NULL OR cobertura < 0.9 THEN 'menos de 30 min de dados'\n    WHEN ligado < 0.95 THEN CONCAT('ok: A9 ligado ', ROUND(100 * ligado), ' % dos últimos 30 min')\n    WHEN queda >= 2 THEN CONCAT('secando: −', ROUND(queda, 1), ' pontos em 30 min')\n    ELSE CONCAT('SATURADA: −', ROUND(queda, 1), ' ponto em 30 min com o A9 ligado') END AS `Sílica`\nFROM (\n  SELECT (SELECT AVG(attrValue = 'on') FROM `pel220_urn_ngsi-ld_Fan_003_Fan`\n           WHERE attrName = 'state' AND CAST(recvTimeTs AS UNSIGNED) >= UNIX_TIMESTAMP(NOW(3)) * 1000 - 1800000) AS ligado,\n         (SELECT (UNIX_TIMESTAMP(NOW(3)) * 1000 - MIN(CAST(recvTimeTs AS UNSIGNED))) / 1800000 FROM `pel220_urn_ngsi-ld_Fan_003_Fan`\n           WHERE attrName = 'state' AND CAST(recvTimeTs AS UNSIGNED) >= UNIX_TIMESTAMP(NOW(3)) * 1000 - 1800000) AS cobertura,\n         (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_FilamentBoxSensor_001_FilamentBoxSensor` WHERE attrName = 'relativeHumidity'\n           AND CAST(recvTimeTs AS UNSIGNED) >= UNIX_TIMESTAMP(NOW(3)) * 1000 - 1800000 ORDER BY CAST(recvTimeTs AS UNSIGNED) LIMIT 1)\n         - (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_FilamentBoxSensor_001_FilamentBoxSensor` WHERE attrName = 'relativeHumidity' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) AS queda) s",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^SATURADA.*",
+                "result": {
+                  "color": "red",
+                  "index": 0
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^secando.*",
+                "result": {
+                  "color": "green",
+                  "index": 1
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": "^ok.*",
+                "result": {
+                  "color": "green",
+                  "index": 2
+                }
+              }
+            },
+            {
+              "type": "regex",
+              "options": {
+                "pattern": ".*",
+                "result": {
+                  "color": "#8e8e8e",
+                  "index": 3
+                }
+              }
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 20,
+      "type": "row",
+      "title": "4 · O gêmeo acompanha a estufa?",
+      "collapsed": false,
+      "gridPos": {
+        "x": 0,
+        "y": 35,
+        "w": 24,
+        "h": 1
+      },
+      "panels": []
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Medida × espelho × previsão do gêmeo",
+      "description": "Espelho: o modelo com as entradas medidas (potência, porta, exaustão), sem correção pela medida; reinicia a cada nova tarefa. Previsão: feita 10 min antes, com a lei de controle do nó, desenhada no instante para o qual foi feita.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 36,
+        "w": 16,
+        "h": 9
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'medida S1' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_ChamberSensor_001_ChamberSensor` WHERE attrName = 'temperature' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nUNION ALL\nSELECT CAST(recvTimeTs AS UNSIGNED) / 1000 AS time, 'espelho do gêmeo' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_EnclosureTwin_001_EnclosureTwin` WHERE attrName = 'mirrorTemperature' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nUNION ALL\nSELECT CAST(recvTimeTs AS UNSIGNED) / 1000 + 600 AS time, 'previsão feita 10 min antes' AS metric, CAST(attrValue AS DECIMAL(8,2)) AS value FROM `pel220_urn_ngsi-ld_EnclosureTwin_001_EnclosureTwin` WHERE attrName = 'predictedTemperature' AND CAST(recvTimeTs AS UNSIGNED) + 600000 BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000\nORDER BY time",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "min": null,
+          "max": null,
+          "custom": {
+            "lineWidth": 2,
+            "spanNulls": 30000,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "axisSoftMin": null
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "espelho do gêmeo"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "previsão feita 10 min antes"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [
+                    10,
+                    6
+                  ]
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 22,
+      "type": "stat",
+      "title": "Tempo previsto até alvo − 2 °C",
+      "description": "Previsão do gêmeo (H2, RNF-01). Vazio: sem alvo, ou o alvo não é alcançável em 3 h.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 36,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT NULLIF((SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_EnclosureTwin_001_EnclosureTwin` WHERE attrName = 'timeToTarget' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1), -1) / 60 AS `até alvo − 2 °C`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "decimals": 0,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 23,
+      "type": "stat",
+      "title": "Erro do espelho (RMS)",
+      "description": "Raiz do erro quadrático médio espelho − medida desde o começo da última tarefa.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 36,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT SQRT(AVG(POW(CAST(attrValue AS DECIMAL(8,2)), 2))) AS `RMS do espelho`\nFROM `pel220_urn_ngsi-ld_EnclosureTwin_001_EnclosureTwin`, (SELECT (SELECT MAX(ts) FROM (SELECT ts, modo, anterior FROM (\n         SELECT ts, modo, LAG(modo) OVER (ORDER BY ts) AS anterior FROM (SELECT CAST(recvTimeTs AS UNSIGNED) AS ts,\n         MAX(CASE WHEN attrName = 'mode' THEN attrValue END) AS modo,\n         MAX(CASE WHEN attrName = 'chamberTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS camara,\n         MAX(CASE WHEN attrName = 'targetTemperature' THEN CAST(attrValue AS DECIMAL(8,2)) END) AS alvo\n       FROM `pel220_urn_ngsi-ld_Enclosure_001_Enclosure` GROUP BY recvTimeTs) e0) t0\n       WHERE anterior IS NULL OR modo <> anterior) t1\n       WHERE modo = 'HEATING' AND (anterior IS NULL OR anterior IN ('IDLE', 'COOLING'))\n         AND ts BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000) AS inicio) h\nWHERE attrName = 'mirrorError' AND CAST(recvTimeTs AS UNSIGNED) >= COALESCE(h.inicio, $__unixEpochFrom() * 1000)\n  AND CAST(recvTimeTs AS UNSIGNED) <= $__unixEpochTo() * 1000",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 2,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 24,
+      "type": "stat",
+      "title": "Erro médio da previsão a 10 min",
+      "description": "Média de |previsto − medido| na janela. Cresce quando o modo muda dentro do horizonte (a previsão supõe o alvo de agora mantido).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 39,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT AVG(ABS(CAST(attrValue AS DECIMAL(8,2)))) AS `erro médio da previsão`\nFROM `pel220_urn_ngsi-ld_EnclosureTwin_001_EnclosureTwin` WHERE attrName = 'modelError' AND CAST(recvTimeTs AS UNSIGNED) BETWEEN $__unixEpochFrom() * 1000 AND $__unixEpochTo() * 1000",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 2,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 2
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 25,
+      "type": "stat",
+      "title": "Sala estimada",
+      "description": "Ninguém mede a sala: o gêmeo a aprende em IDLE, com tudo desligado e a câmara parada.",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 20,
+        "y": 39,
+        "w": 4,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_EnclosureTwin_001_EnclosureTwin` WHERE attrName = 'ambientTemperature' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) AS `sala estimada`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    },
+    {
+      "id": 26,
+      "type": "stat",
+      "title": "Idade da medida no gêmeo",
+      "description": "Agora − dateObserved da última medida da câmara que o gêmeo recebeu (sincronização).",
+      "datasource": {
+        "type": "mysql",
+        "uid": "mysql-estufa"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 42,
+        "w": 8,
+        "h": 3
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "mysql",
+            "uid": "mysql-estufa"
+          },
+          "rawSql": "SELECT (SELECT CAST(attrValue AS DECIMAL(8,2)) FROM `pel220_urn_ngsi-ld_EnclosureTwin_001_EnclosureTwin` WHERE attrName = 'syncAge' ORDER BY CAST(recvTimeTs AS UNSIGNED) DESC LIMIT 1) AS `idade da medida no gêmeo`",
+          "rawQuery": true,
+          "editorMode": "code",
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1,
+          "noValue": "—",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 6
+              },
+              {
+                "color": "red",
+                "value": 15
+              }
+            ]
+          },
+          "mappings": [],
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      }
+    }
+  ]
+}

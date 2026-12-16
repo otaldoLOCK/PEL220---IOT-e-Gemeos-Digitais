@@ -1,0 +1,44 @@
+{
+  "id": "urn:ngsi-ld:FilamentBoxSensor:001",
+  "type": "FilamentBoxSensor",
+  "temperature": {
+    "type": "Number",
+    "value": 31.2,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "CEL"
+      }
+    }
+  },
+  "relativeHumidity": {
+    "type": "Number",
+    "value": 18.5,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "P1"
+      }
+    }
+  },
+  "refEnclosure": {
+    "type": "Relationship",
+    "value": "urn:ngsi-ld:Enclosure:001"
+  },
+  "deviceModel": {
+    "type": "Text",
+    "value": "SHT31-D"
+  },
+  "placement": {
+    "type": "Text",
+    "value": "compartimento CFS"
+  },
+  "dateObserved": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.000Z"
+  },
+  "TimeInstant": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.120Z"
+  }
+}

@@ -1,0 +1,112 @@
+{
+ "quando": "2026-12-13T19:50:46",
+ "passaram": 13,
+ "total": 13,
+ "verificacoes": [
+  {
+   "id": "B1",
+   "descricao": "anônimo é recusado",
+   "ok": true,
+   "medido": "Connection error: Connection Refused: not authorised."
+  },
+  {
+   "id": "B2",
+   "descricao": "no-estufa com senha errada é recusado",
+   "ok": true,
+   "medido": "Connection error: Connection Refused: not authorised."
+  },
+  {
+   "id": "B3",
+   "descricao": "observador é aceito",
+   "ok": true,
+   "medido": "mosquitto version 2.0.18"
+  },
+  {
+   "id": "B4",
+   "descricao": "no-estufa é aceito",
+   "ok": true,
+   "medido": "conexão aceita; $SYS não liberado na ACL (nada entregue em 3 s)"
+  },
+  {
+   "id": "B5",
+   "descricao": "iot-agent é aceito",
+   "ok": true,
+   "medido": "conexão aceita; $SYS não liberado na ACL (nada entregue em 3 s)"
+  },
+  {
+   "id": "A1",
+   "descricao": "observador forja medida 'porta fechada' é descartada",
+   "ok": true,
+   "medido": "forjadas entregues 0; tráfego legítimo visto no mesmo período 13; PUB=0"
+  },
+  {
+   "id": "A2",
+   "descricao": "observador forja comando 'setpoint 52' é descartada",
+   "ok": true,
+   "medido": "forjadas entregues 0; tráfego legítimo visto no mesmo período 0; PUB=0"
+  },
+  {
+   "id": "A3",
+   "descricao": "nó (no-estufa) forja comando 'setpoint 52' é descartada",
+   "ok": true,
+   "medido": "forjadas entregues 0; tráfego legítimo visto no mesmo período 0; PUB=0"
+  },
+  {
+   "id": "A4",
+   "descricao": "nó publica fora do seu espaço (/json/outra-chave/...) é descartada",
+   "ok": true,
+   "medido": "forjadas entregues 0; tráfego legítimo visto no mesmo período 26; PUB=0"
+  },
+  {
+   "id": "A5",
+   "descricao": "controle: o observador recebe a telemetria real do nó",
+   "ok": true,
+   "medido": "13 mensagens em ~7 s"
+  },
+  {
+   "id": "L1",
+   "descricao": "medida do nó chega ao Orion (idade < 10 s)",
+   "ok": true,
+   "medido": "3.8 s"
+  },
+  {
+   "id": "L2",
+   "descricao": "comando Orion → IoT Agent → nó volta com resposta (cmdexe)",
+   "ok": true,
+   "medido": "'OK - exaustao 0' em 0.0 s"
+  },
+  {
+   "id": "C1",
+   "descricao": "sem a defesa, todas as forjadas chegariam (o teste detecta o vazamento)",
+   "ok": true,
+   "medido": [
+    1,
+    1,
+    1,
+    1
+   ]
+  }
+ ],
+ "antes_da_defesa": [
+  {
+   "id": "A1",
+   "descricao": "observador forja medida 'porta fechada'",
+   "forjadas_entregues": 1
+  },
+  {
+   "id": "A2",
+   "descricao": "observador forja comando 'setpoint 52'",
+   "forjadas_entregues": 1
+  },
+  {
+   "id": "A3",
+   "descricao": "nó (no-estufa) forja comando 'setpoint 52'",
+   "forjadas_entregues": 1
+  },
+  {
+   "id": "A4",
+   "descricao": "nó publica fora do seu espaço (/json/outra-chave/...)",
+   "forjadas_entregues": 1
+  }
+ ]
+}

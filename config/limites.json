@@ -1,0 +1,89 @@
+{
+  "_descricao": "Limites e parâmetros da estufa inteligente (Creality Hi + CFS). Temperaturas em °C, umidade em %UR, tempos em segundos.",
+  "perfis_material": {
+    "_temp_mesa": "Temperatura da mesa no padrão de cada material (perfil do fatiador). Quem controla é a impressora; a estufa só a usa como entrada do modelo térmico e NUNCA a eleva para aquecer a câmara (decisão docs/decisoes/0001).",
+    "PLA": {
+      "temp_padrao": 30, "ajuste_min": 25, "ajuste_max": 35,
+      "exaustao_min_pct": 20, "ur_max_cfs": 30, "temp_mesa": 60,
+      "resfriamento": { "modo": "direto", "temp_fim": 30 }
+    },
+    "PETG": {
+      "temp_padrao": 38, "ajuste_min": 32, "ajuste_max": 42,
+      "exaustao_min_pct": 0, "ur_max_cfs": 25, "temp_mesa": 80,
+      "resfriamento": { "modo": "direto", "temp_fim": 30 }
+    },
+    "ABS": {
+      "temp_padrao": 50, "ajuste_min": 40, "ajuste_max": 52,
+      "exaustao_min_pct": 0, "ur_max_cfs": 30, "temp_mesa": 100,
+      "resfriamento": { "modo": "rampa", "rampa_c_por_min": 1.0, "temp_fim": 35 }
+    }
+  },
+  "tarefa": {
+    "margem_tolerancia_s": 900,
+    "preaquecimento_max_s": 2700,
+    "confirmacao_impressao_max_s": 900,
+    "aviso_antes_do_fim_s": 300,
+    "extensao_s": 1800,
+    "duracao_max_s": 86400
+  },
+  "mesa": { "k_troca_w_por_k": 1.1, "_k": "calor cedido ao ar = k·(T_mesa − T_câmara); face superior 260×260 mm, convecção + radiação ≈ 16 W/m²K" },
+  "camara": {
+    "histerese": 1.0,
+    "temp_alerta": 55,
+    "temp_critico": 60,
+    "temp_emergencia_sw": 65,
+    "termostato_hw_ksd301": 70
+  },
+  "aquecedor": {
+    "temp_saida_critico": 90,
+    "fusivel_termico_hw": 102
+  },
+  "eletronica_impressora": {
+    "temp_alerta": 55,
+    "temp_critico": 60
+  },
+  "cfs": {
+    "temp_max": 40,
+    "ur_alvo": 20,
+    "ur_aviso": 35,
+    "ur_alerta": 50,
+    "ur_histerese": 3,
+    "ventilador_a9": { "liga_acima_ur": 20, "desliga_abaixo_ur": 17 },
+    "silica_saturada": { "janela_s": 1800, "queda_min_ur": 2 },
+    "porta_aberta_aviso_s": 120
+  },
+  "historico": {
+    "amostra_s": 30,
+    "janela_s": 7200,
+    "series_registradas": ["temp_camara", "temp_alvo", "ur_camara", "ur_cfs", "aquecedor_pct", "ventilador_a9"]
+  },
+  "porta_camara": {
+    "pausar_aquecedor_imediato": true,
+    "buzzer_apos_s": 30,
+    "aviso_warping_apos_s": 300
+  },
+  "runaway": {
+    "potencia_min_pct": 80,
+    "janela_s": 300,
+    "fracao_min_esperado": 0.3,
+    "esperado_min_c": 0.5,
+    "distancia_min_alvo_c": 3.0,
+    "_ineficaz": "revisto na E6: 'subir < 1 °C em 120 s' disparava num aquecimento normal perto do alvo (perdas comem a potência) e em regime com a sala a 18 °C. Agora: PTC > 80 % por 300 s e a câmara subiu menos de 30 % do que o balanço (h·P − UA·(T − T_sala_ref))/C previa, quando a previsão passa de 0,5 °C e a câmara está a mais de 3 °C do alvo (perto do regime o nó, que não mede a sala, não consegue prever a subida)",
+    "ssr_curto_subida_c": 1.5,
+    "ssr_curto_janela_s": 180,
+    "_ssr_curto": "revisto na E6: com C = 12 000 J/K e PTC de 200 W a câmara sobe no máximo ~1 °C/min; 2 °C em 60 s nunca dispararia. 1,5 °C em 180 s com o PTC desligado pega o curto e não dispara com a mesa do ABS esquentando (~1,2 °C em 180 s)"
+  },
+  "sensores": {
+    "timeout_s": 5,
+    "divergencia_max_c": 5.0,
+    "travado_janela_s": 600,
+    "faixa_valida_c": [-10, 100]
+  },
+  "ventiladores": {
+    "rpm_min": 300,
+    "pwm_min_verificacao_pct": 30
+  },
+  "fumaca_mq2": {
+    "limiar_adc": 1800
+  }
+}

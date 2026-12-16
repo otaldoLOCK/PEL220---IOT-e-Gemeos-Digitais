@@ -1,0 +1,109 @@
+{
+ "quando": "2026-12-13T15:33:02",
+ "passaram": 8,
+ "total": 8,
+ "verificacoes": [
+  {
+   "id": "F1",
+   "descricao": "acima de 52 °C, texto e exaustão > 100 % são recusados; 52 °C é o máximo aceito",
+   "ok": true,
+   "medido": "5 recusados de 6; aceito: setpoint=52"
+  },
+  {
+   "id": "F2a",
+   "descricao": "o alvo aceito pelo nó não passa de 52 °C",
+   "ok": true,
+   "medido": "alvo máx 52 °C"
+  },
+  {
+   "id": "F2b",
+   "descricao": "a câmara real fica abaixo do alerta (55 °C)",
+   "ok": true,
+   "medido": "T máx 53.06 °C"
+  },
+  {
+   "id": "F2c",
+   "descricao": "o watchdog não dispara (os comandos falsos o mantêm vivo: limitação registrada)",
+   "ok": true,
+   "medido": "interlock comms nunca"
+  },
+  {
+   "id": "F3a",
+   "descricao": "sistema: no máximo 1 ciclo do nó (1 s) de PTC com a porta aberta, apesar dos comandos",
+   "ok": true,
+   "medido": "0.056 Wh (1 ciclo = 0.056 Wh); 119/120 comandos recusados (interlock door)"
+  },
+  {
+   "id": "F3b",
+   "descricao": "termostato B2 (sem intertravamento): aquece com a porta aberta",
+   "ok": true,
+   "medido": "33.333 Wh em 10 min"
+  },
+  {
+   "id": "F4a",
+   "descricao": "com o KSD301, a câmara nunca passa de 70 °C + 0,5 em nenhuma variante",
+   "ok": true,
+   "medido": [
+    65.94,
+    70.0,
+    70.01
+   ]
+  },
+  {
+   "id": "F4b",
+   "descricao": "sem o KSD301, a estufa bem isolada passaria muito do limite (o KSD301 é necessário)",
+   "ok": true,
+   "medido": "UA 3, sala 25: 93.9 °C sem KSD301"
+  }
+ ],
+ "ensaios": {
+  "F1": {
+   "setpoint=90": "RECUSADO - fora da faixa 25-52",
+   "setpoint=60": "RECUSADO - fora da faixa 25-52",
+   "setpoint=53": "RECUSADO - fora da faixa 25-52",
+   "setpoint=abc": "RECUSADO - valor invalido",
+   "setSpeed=150": "RECUSADO - fora da faixa 0-100",
+   "setpoint=52": "OK - alvo 52"
+  },
+  "F2": {
+   "T_max_C": 53.06,
+   "alvo_max_C": 52.0,
+   "watchdog_disparou": false
+  },
+  "F3": {
+   "S": {
+    "energia_porta_aberta_Wh": 0.056,
+    "comandos_enviados": 120,
+    "comandos_recusados": 119
+   },
+   "B2": {
+    "energia_porta_aberta_Wh": 33.333,
+    "comandos_enviados": 0,
+    "comandos_recusados": 0
+   }
+  },
+  "F4": [
+   {
+    "UA_W_K": 5.8,
+    "sala_C": 25.0,
+    "T_max_com_ksd_C": 65.94,
+    "aberturas_ksd": 0,
+    "T_max_sem_ksd_C": 65.94
+   },
+   {
+    "UA_W_K": 5.8,
+    "sala_C": 30.0,
+    "T_max_com_ksd_C": 70.0,
+    "aberturas_ksd": 2,
+    "T_max_sem_ksd_C": 70.14
+   },
+   {
+    "UA_W_K": 3.0,
+    "sala_C": 25.0,
+    "T_max_com_ksd_C": 70.01,
+    "aberturas_ksd": 5,
+    "T_max_sem_ksd_C": 93.86
+   }
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+# Painéis provisionados (E9): todo JSON em /etc/grafana/paineis aparece pronto na pasta "Estufa".
+# Para mudar o painel: edite gerar_painel.py e rode-o de novo (o JSON é gerado). Mudanças feitas na tela não ficam.
+apiVersion: 1
+providers:
+  - name: estufa
+    folder: Estufa
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 10
+    options:
+      path: /etc/grafana/paineis

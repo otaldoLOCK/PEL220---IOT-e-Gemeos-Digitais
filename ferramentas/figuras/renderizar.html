@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gerar figuras do projeto</title>
+<style>
+  body{font:14px system-ui,sans-serif;margin:20px;color:#1f2937;background:#fff}
+  h1{font-size:20px} .fig{border:1px solid #e5e7eb;border-radius:8px;padding:10px 14px;margin:14px 0}
+  .fig h2{font-size:15px;margin:0 0 6px} .fig p{margin:0 0 8px;color:#4b5563;font-size:13px}
+  .ok{color:#15803d} .erro{color:#b91c1c} #estado{font-weight:600}
+</style>
+</head>
+<body>
+<h1>Figuras do projeto: Mermaid → SVG e PNG</h1>
+<p>Esta página lê os <code>.md</code> do projeto, desenha cada diagrama que tenha a legenda <b>Figura X.</b> logo
+acima e grava <code>docs/figuras/X.svg</code> e <code>X.png</code> pelo <code>servidor.py</code>.</p>
+<p id="estado">carregando o Mermaid…</p>
+<div id="lista"></div>
+<script>
+// O Mermaid: cópia local se existir, senão o CDN (versão fixa, a mesma usada na validação).
+function carregar(src) {
+  return new Promise((ok, falha) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = falha; document.head.appendChild(s); });
+}
+(async () => {
+  const estado = document.getElementById('estado'), lista = document.getElementById('lista');
+  try { await carregar('mermaid.min.js'); }
+  catch (e) { await carregar('https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js'); }
+  // Rótulos como texto SVG puro (sem foreignObject): assim o SVG vira PNG e abre em qualquer editor.
+  mermaid.initialize({ startOnLoad: false, theme: 'default', htmlLabels: false,
+    flowchart: { htmlLabels: false, useMaxWidth: false }, sequence: { useMaxWidth: false },
+    state: { useMaxWidth: false }, fontFamily: 'Arial, Helvetica, sans-serif' });
+
+  const fontes = await (await fetch('/fontes')).json();
+  const figs = [];
+  for (const f of fontes) {
+    const txt = (await (await fetch('/' + f + '?t=' + Date.now())).text()).replace(/\r\n/g, '\n');  // aceita .md com CRLF (Windows)
+    // legenda "**Figura X.** texto" (até a linha em branco) seguida do bloco ```mermaid
+    const re = /\*\*Figura ([A-Za-z0-9-]+)\.\*\*([\s\S]*?)\n\s*\n```mermaid\n([\s\S]*?)```/g;
+    let m; while ((m = re.exec(txt))) figs.push({ id: m[1], legenda: m[2].replace(/\s+/g, ' ').trim(),
+      // sem HTML nos rótulos: <b> e <i> sairiam como texto no SVG puro
+      codigo: m[3].replace(/<\/?(b|i)>/g, ''), fonte: f });
+  }
+  estado.textContent = `${figs.length} figuras encontradas; desenhando…`;
+
+  let ok = 0;
+  for (const g of figs) {
+    const box = document.createElement('div'); box.className = 'fig';
+    box.innerHTML = `<h2>Figura ${g.id} <small>(${g.fonte})</small></h2><p>${g.legenda.replace(/</g, '&lt;')}</p><div class="alvo"></div><div class="res"></div>`;
+    lista.appendChild(box);
+    const res = box.querySelector('.res');
+    try {
+      const { svg } = await mermaid.render('m' + g.id.replace(/-/g, ''), g.codigo);
+      box.querySelector('.alvo').innerHTML = svg;
+      const el = box.querySelector('svg');
+      el.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      // fundo branco, para o PNG e para o artigo
+      const vb = el.viewBox.baseVal, bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      bg.setAttribute('x', vb.x); bg.setAttribute('y', vb.y); bg.setAttribute('width', vb.width); bg.setAttribute('height', vb.height); bg.setAttribute('fill', '#ffffff');
+      el.insertBefore(bg, el.firstChild);
+      const texto = new XMLSerializer().serializeToString(el);
+      await fetch('/salvar?arquivo=' + g.id + '.svg', { method: 'POST', body: texto });
+      // PNG em 2x
+      const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(texto);
+      await img.decode();
+      const c = document.createElement('canvas'); c.width = vb.width * 2; c.height = vb.height * 2;
+      const ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.drawImage(img, 0, 0, vb.width, vb.height);
+      const png = await new Promise(r => c.toBlob(r, 'image/png'));
+      await fetch('/salvar?arquivo=' + g.id + '.png', { method: 'POST', body: png });
+      res.innerHTML = `<span class="ok">✓ ${g.id}.svg e ${g.id}.png gravados (${Math.round(vb.width)}×${Math.round(vb.height)} px)</span>`;
+      ok++;
+    } catch (e) {
+      res.innerHTML = `<span class="erro">✗ ${String(e.message || e).slice(0, 300)}</span>`;
+    }
+  }
+  estado.textContent = `Pronto: ${ok}/${figs.length} figuras gravadas em docs/figuras/.`;
+  window.resultado = { ok, total: figs.length, ids: figs.map(g => g.id) };
+})();
+</script>
+</body>
+</html>

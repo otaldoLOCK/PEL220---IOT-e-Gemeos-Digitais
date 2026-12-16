@@ -1,0 +1,62 @@
+{
+  "id": "urn:ngsi-ld:EnclosureTwin:001",
+  "type": "EnclosureTwin",
+  "refEnclosure": {
+    "type": "Relationship",
+    "value": "urn:ngsi-ld:Enclosure:001"
+  },
+  "predictedTemperature": {
+    "type": "Number",
+    "value": 49.6,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "CEL"
+      }
+    }
+  },
+  "predictionHorizon": {
+    "type": "Number",
+    "value": 600,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "SEC"
+      }
+    }
+  },
+  "timeToTarget": {
+    "type": "Number",
+    "value": 420,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "SEC"
+      }
+    }
+  },
+  "modelError": {
+    "type": "Number",
+    "value": 0.4,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "CEL"
+      }
+    }
+  },
+  "ambientTemperature": {
+    "type": "Number",
+    "value": 25.0,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "CEL"
+      }
+    }
+  },
+  "dateModified": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.120Z"
+  }
+}

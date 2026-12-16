@@ -1,0 +1,62 @@
+{
+  "id": "urn:ngsi-ld:Enclosure:001",
+  "type": "Enclosure",
+  "name": {
+    "type": "Text",
+    "value": "Estufa da Creality Hi"
+  },
+  "printerModel": {
+    "type": "Text",
+    "value": "Creality Hi + CFS"
+  },
+  "material": {
+    "type": "Text",
+    "value": "ABS"
+  },
+  "mode": {
+    "type": "Text",
+    "value": "HEATING"
+  },
+  "targetTemperature": {
+    "type": "Number",
+    "value": 50,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "CEL"
+      }
+    }
+  },
+  "bedTemperature": {
+    "type": "Number",
+    "value": 100,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "CEL"
+      }
+    }
+  },
+  "chamberTemperature": {
+    "type": "Number",
+    "value": 47.8,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "CEL"
+      }
+    }
+  },
+  "taskDeadline": {
+    "type": "DateTime",
+    "value": "2026-12-10T18:30:00.000Z"
+  },
+  "printConfirmed": {
+    "type": "Boolean",
+    "value": false
+  },
+  "dateModified": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.120Z"
+  }
+}

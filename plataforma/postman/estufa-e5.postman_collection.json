@@ -1,0 +1,346 @@
+{
+  "info": {
+    "name": "Estufa — E5: plataforma (provisionamento, medida e comando)",
+    "description": "Gerada por plataforma/provisionador/provisionar.py --postman. Passos 5.1 a 5.6 do roteiro.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "5.1 Orion no ar",
+      "item": [
+        {
+          "name": "Versão do Orion",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{orion}}/version"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Orion 4.1.0\", () => pm.expect(pm.response.json().orion.version).to.eql(\"4.1.0\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.3 IoT Agent no ar",
+      "item": [
+        {
+          "name": "Sobre o IoT Agent",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{iota}}/iot/about"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.4 Provisionamento (o mesmo que o provisionador faz)",
+      "item": [
+        {
+          "name": "Cria a estufa (422 = já existe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{orion}}/v2/entities",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id\": \"urn:ngsi-ld:Enclosure:001\",\n  \"type\": \"Enclosure\",\n  \"name\": {\n    \"type\": \"Text\",\n    \"value\": \"Estufa da Creality Hi\"\n  },\n  \"printerModel\": {\n    \"type\": \"Text\",\n    \"value\": \"Creality Hi + CFS\"\n  },\n  \"material\": {\n    \"type\": \"Text\",\n    \"value\": \"ABS\"\n  },\n  \"mode\": {\n    \"type\": \"Text\",\n    \"value\": \"IDLE\"\n  },\n  \"targetTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 0,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"bedTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 100,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"chamberTemperature\": {\n    \"type\": \"Number\",\n    \"value\": 25,\n    \"metadata\": {\n      \"unitCode\": {\n        \"type\": \"Text\",\n        \"value\": \"CEL\"\n      }\n    }\n  },\n  \"taskDeadline\": {\n    \"type\": \"DateTime\",\n    \"value\": \"1970-01-01T00:00:00.000Z\"\n  },\n  \"printConfirmed\": {\n    \"type\": \"Boolean\",\n    \"value\": false\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201 ou 422\", () => pm.expect(pm.response.code).to.be.oneOf([201, 422]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cria o grupo de serviço (409 = já existe)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{iota}}/iot/services",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"services\": [\n    {\n      \"apikey\": \"{{apikey}}\",\n      \"cbroker\": \"http://orion:1026\",\n      \"entity_type\": \"Thing\",\n      \"resource\": \"/iot/json\"\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201 ou 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Provisiona os 13 dispositivos (409 = já existem)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{iota}}/iot/devices",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"devices\": [\n    {\n      \"device_id\": \"camara001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:ChamberSensor:001\",\n      \"entity_type\": \"ChamberSensor\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"t\",\n          \"name\": \"temperature\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"CEL\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"h\",\n          \"name\": \"relativeHumidity\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"P1\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"SHT31-D\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"camara, alto\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"camara002\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:ChamberSensor:002\",\n      \"entity_type\": \"ChamberSensor\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"t\",\n          \"name\": \"temperature\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"CEL\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"h\",\n          \"name\": \"relativeHumidity\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"P1\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"BME280\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"camara, baixo\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"cfs001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:FilamentBoxSensor:001\",\n      \"entity_type\": \"FilamentBoxSensor\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"t\",\n          \"name\": \"temperature\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"CEL\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"h\",\n          \"name\": \"relativeHumidity\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"P1\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"SHT31-D\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"compartimento CFS\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"eletr001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:ElectronicsSensor:001\",\n      \"entity_type\": \"ElectronicsSensor\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"t\",\n          \"name\": \"temperature\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"CEL\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"DS18B20\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"base da impressora\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"porta001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:DoorSensor:001\",\n      \"entity_type\": \"DoorSensor\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"s\",\n          \"name\": \"doorState\",\n          \"type\": \"Text\"\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"MC-38\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"porta da camara\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"porta002\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:DoorSensor:002\",\n      \"entity_type\": \"DoorSensor\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"s\",\n          \"name\": \"doorState\",\n          \"type\": \"Text\"\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"MC-38\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"porta do CFS\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"fumaca001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:SmokeSensor:001\",\n      \"entity_type\": \"SmokeSensor\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"g\",\n          \"name\": \"smokeLevel\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"P1\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"a\",\n          \"name\": \"smokeAlarm\",\n          \"type\": \"Boolean\"\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"MQ-2\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"teto da camara\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"aquec001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:Heater:001\",\n      \"entity_type\": \"Heater\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"p\",\n          \"name\": \"heaterPower\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"P1\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"t\",\n          \"name\": \"outletTemperature\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"CEL\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"i\",\n          \"name\": \"interlock\",\n          \"type\": \"Text\"\n        },\n        {\n          \"object_id\": \"a\",\n          \"name\": \"activeSetpoint\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"CEL\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"PTC 200 W + SSR-25DA\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"parede lateral da camara\"\n        }\n      ],\n      \"commands\": [\n        {\n          \"name\": \"setpoint\",\n          \"type\": \"command\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"exaust001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:Fan:001\",\n      \"entity_type\": \"Fan\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"v\",\n          \"name\": \"speed\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"P1\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"r\",\n          \"name\": \"rpm\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"RPM\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"120 mm PWM 4 fios\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"saida de ar da camara\"\n        },\n        {\n          \"name\": \"fanRole\",\n          \"type\": \"Text\",\n          \"value\": \"exhaust\"\n        }\n      ],\n      \"commands\": [\n        {\n          \"name\": \"setSpeed\",\n          \"type\": \"command\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"circ001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:Fan:002\",\n      \"entity_type\": \"Fan\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"v\",\n          \"name\": \"speed\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"P1\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"r\",\n          \"name\": \"rpm\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"RPM\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"80 mm\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"interior da camara\"\n        },\n        {\n          \"name\": \"fanRole\",\n          \"type\": \"Text\",\n          \"value\": \"circulation\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"silica001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:Fan:003\",\n      \"entity_type\": \"Fan\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"s\",\n          \"name\": \"state\",\n          \"type\": \"Text\"\n        },\n        {\n          \"object_id\": \"m\",\n          \"name\": \"controlMode\",\n          \"type\": \"Text\"\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"40 mm 5 V\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"cartucho de silica do CFS\"\n        },\n        {\n          \"name\": \"fanRole\",\n          \"type\": \"Text\",\n          \"value\": \"desiccant\"\n        }\n      ],\n      \"commands\": [\n        {\n          \"name\": \"on\",\n          \"type\": \"command\"\n        },\n        {\n          \"name\": \"off\",\n          \"type\": \"command\"\n        },\n        {\n          \"name\": \"auto\",\n          \"type\": \"command\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"damper001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:Damper:001\",\n      \"entity_type\": \"Damper\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"o\",\n          \"name\": \"position\",\n          \"type\": \"Number\",\n          \"metadata\": {\n            \"unitCode\": {\n              \"type\": \"Text\",\n              \"value\": \"P1\"\n            }\n          }\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"servo MG90S\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"entrada de ar\"\n        }\n      ]\n    },\n    {\n      \"device_id\": \"rele001\",\n      \"apikey\": \"{{apikey}}\",\n      \"entity_name\": \"urn:ngsi-ld:PowerRelay:001\",\n      \"entity_type\": \"PowerRelay\",\n      \"transport\": \"MQTT\",\n      \"attributes\": [\n        {\n          \"object_id\": \"s\",\n          \"name\": \"relayState\",\n          \"type\": \"Text\"\n        },\n        {\n          \"object_id\": \"e\",\n          \"name\": \"emergencyStop\",\n          \"type\": \"Boolean\"\n        },\n        {\n          \"object_id\": \"ts\",\n          \"name\": \"dateObserved\",\n          \"type\": \"DateTime\"\n        }\n      ],\n      \"static_attributes\": [\n        {\n          \"name\": \"refEnclosure\",\n          \"type\": \"Relationship\",\n          \"value\": \"urn:ngsi-ld:Enclosure:001\"\n        },\n        {\n          \"name\": \"deviceModel\",\n          \"type\": \"Text\",\n          \"value\": \"rele 10 A NF\"\n        },\n        {\n          \"name\": \"placement\",\n          \"type\": \"Text\",\n          \"value\": \"caixa de controle\"\n        }\n      ]\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status 201 ou 409\", () => pm.expect(pm.response.code).to.be.oneOf([201, 409]));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Lista os dispositivos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": "{{iota}}/iot/devices?limit=100"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"13 dispositivos da estufa\", () => pm.expect(pm.response.json().devices.filter(d => d.apikey === pm.variables.get(\"apikey\")).length).to.eql(13));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.5 Medida (publique antes no MQTTX)",
+      "item": [
+        {
+          "name": "A medida chegou ao Orion",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": "{{orion}}/v2/entities/urn:ngsi-ld:ChamberSensor:001?attrs=temperature,relativeHumidity,dateObserved,TimeInstant,refEnclosure"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "const e = pm.response.json();",
+                  "pm.test(\"temperature é Number com unitCode CEL\", () => { pm.expect(e.temperature.type).to.eql(\"Number\"); pm.expect(e.temperature.metadata.unitCode.value).to.eql(\"CEL\"); });",
+                  "pm.test(\"dateObserved (do nó) é DateTime\", () => pm.expect(e.dateObserved.type).to.eql(\"DateTime\"));",
+                  "pm.test(\"latência TimeInstant − dateObserved (ms)\", () => { const ms = Date.parse(e.TimeInstant.value) - Date.parse(e.dateObserved.value); console.log(\"latência\", ms, \"ms\"); pm.expect(ms).to.be.a(\"number\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Nenhuma entidade Thing (publicação antes do provisionamento)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": "{{orion}}/v2/entities?idPattern=^Thing&options=keyValues&attrs=id"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"nenhuma Thing\", () => pm.expect(pm.response.json().length).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5.6 Comando",
+      "item": [
+        {
+          "name": "Envia setpoint = 50 ao aquecedor",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{orion}}/v2/entities/urn:ngsi-ld:Heater:001/attrs?type=Heater",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"setpoint\": {\n    \"type\": \"command\",\n    \"value\": 50\n  }\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"204 (só diz que o Orion aceitou; quem confirma é o cmdexe)\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Resultado do comando (depois do cmdexe no MQTTX)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "fiware-service",
+                "value": "{{service}}"
+              },
+              {
+                "key": "fiware-servicepath",
+                "value": "{{servicepath}}"
+              }
+            ],
+            "url": "{{orion}}/v2/entities/urn:ngsi-ld:Heater:001?options=keyValues&attrs=setpoint_status,setpoint_info,activeSetpoint"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const e = pm.response.json();",
+                  "pm.test(\"setpoint_status existe\", () => pm.expect(e.setpoint_status).to.be.oneOf([\"PENDING\", \"OK\", \"ERROR\"]));",
+                  "console.log(\"status\", e.setpoint_status, \"· info\", e.setpoint_info);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "orion",
+      "value": "http://localhost:1026"
+    },
+    {
+      "key": "iota",
+      "value": "http://localhost:4041"
+    },
+    {
+      "key": "service",
+      "value": "fei"
+    },
+    {
+      "key": "servicepath",
+      "value": "/pel220"
+    },
+    {
+      "key": "apikey",
+      "value": "estufa"
+    }
+  ]
+}

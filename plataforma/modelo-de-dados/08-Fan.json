@@ -1,0 +1,48 @@
+{
+  "id": "urn:ngsi-ld:Fan:001",
+  "type": "Fan",
+  "fanRole": {
+    "type": "Text",
+    "value": "exhaust"
+  },
+  "speed": {
+    "type": "Number",
+    "value": 20,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "P1"
+      }
+    }
+  },
+  "rpm": {
+    "type": "Number",
+    "value": 640,
+    "metadata": {
+      "unitCode": {
+        "type": "Text",
+        "value": "RPM"
+      }
+    }
+  },
+  "refEnclosure": {
+    "type": "Relationship",
+    "value": "urn:ngsi-ld:Enclosure:001"
+  },
+  "deviceModel": {
+    "type": "Text",
+    "value": "120 mm PWM 4 fios"
+  },
+  "placement": {
+    "type": "Text",
+    "value": "saida de ar da camara"
+  },
+  "dateObserved": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.000Z"
+  },
+  "TimeInstant": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.120Z"
+  }
+}

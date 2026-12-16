@@ -1,0 +1,28 @@
+{
+  "id": "urn:ngsi-ld:DoorSensor:001",
+  "type": "DoorSensor",
+  "doorState": {
+    "type": "Text",
+    "value": "closed"
+  },
+  "refEnclosure": {
+    "type": "Relationship",
+    "value": "urn:ngsi-ld:Enclosure:001"
+  },
+  "deviceModel": {
+    "type": "Text",
+    "value": "MC-38"
+  },
+  "placement": {
+    "type": "Text",
+    "value": "porta da camara"
+  },
+  "dateObserved": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.000Z"
+  },
+  "TimeInstant": {
+    "type": "DateTime",
+    "value": "2026-12-10T14:30:05.120Z"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "data": "2026-12-13T12:03:13",
+  "aceleracao_ensaio_A": 5.0,
+  "aceleracao_ensaio_B_e_sinc": 1,
+  "ensaio_A": {
+    "espelho_x_medida": {
+      "n": 543,
+      "rms_c": 0.462,
+      "max_abs_c": 1.062,
+      "vies_c": 0.018
+    },
+    "espelho_x_verdade": {
+      "n": 543,
+      "rms_c": 0.351,
+      "max_abs_c": 0.523,
+      "vies_c": 0.125
+    },
+    "ate_alvo_previsto_min": 24.01,
+    "ate_alvo_medido_min": 23.12,
+    "ate_estavel_min": 26.4,
+    "erro_relativo_ate_alvo": 0.038,
+    "erro_previsao_10min_mediana_c": 0.413,
+    "erro_previsao_10min_n": 24
+  },
+  "ensaio_B": {
+    "espelho_x_medida": {
+      "n": 647,
+      "rms_c": 0.194,
+      "max_abs_c": 0.537,
+      "vies_c": 0.039
+    },
+    "queda_medida_c": 1.95,
+    "queda_espelho_c": 1.58
+  },
+  "sincronizacao": {
+    "n": 116,
+    "idade_orion_s": {
+      "mediana": 2.89,
+      "p95": 5.76
+    },
+    "idade_no_gemeo_s": {
+      "mediana": 2.88,
+      "p95": 5.75
+    },
+    "orion_menos_verdade_c": {
+      "mediana": 0.066,
+      "p95": 0.179
+    }
+  }
+}
